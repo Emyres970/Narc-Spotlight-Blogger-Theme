@@ -274,7 +274,7 @@
 
       <!-- 3. BLOG1 SECTION (Posts, Static Pages, Search, Label, Archive) -->
       <!-- Uses fresh section id 'main-posts' + visible='true' + classic Blogger v3 syntax -->
-      <b:section class='ns-blog-section' id='main-posts' name='Main Posts' showaddelement='yes'>
+      <b:section class='ns-blog-section' id='main-posts' name='Main Posts' showaddelement='no'>
         <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
           <b:includable id='main' var='top'>
             <b:if cond='data:view.isHomepage'>
@@ -654,7 +654,7 @@
       <hr class='ns-footer__divider'/>
       <p class='ns-footer__copyright'>&#169; 2026 Narc Spotlight | All Rights Reserved</p>
 
-      <b:section class='ns-footer-widgets' id='footer' name='Footer Widgets' showaddelement='yes'/>
+      <b:section class='ns-footer-widgets' id='footer' name='Footer Widgets' showaddelement='no'/>
     </footer>
 
   </div>

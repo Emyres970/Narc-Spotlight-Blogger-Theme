@@ -15,12 +15,12 @@
     "actionUrl": "https://app.kit.com/forms/10324891/subscriptions"
   },
   "images": {
-    "hero": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/hero-narc-spotlight.jpg",
-    "categoryHealing": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/cat-healing-recovery.jpg",
-    "categoryTactics": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/cat-narc-tactic-exposed.jpeg",
-    "categoryToxicCycle": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/cat-surviving-toxic-cycle.jpeg",
-    "sandraSelfie": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/author-sandra-selfie.jpg",
-    "sandraPortrait": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/author-sandra-portrait.jpg"
+    "hero": "https://raw.githubusercontent.com/Emyres970/narcspotlight-wp-theme/main/assets/images/hero-narc-spotlight.jpg",
+    "categoryHealing": "https://raw.githubusercontent.com/Emyres970/narcspotlight-wp-theme/main/assets/images/cat-healing-recovery.jpg",
+    "categoryTactics": "https://raw.githubusercontent.com/Emyres970/narcspotlight-wp-theme/main/assets/images/cat-narc-tactic-exposed.jpeg",
+    "categoryToxicCycle": "https://raw.githubusercontent.com/Emyres970/narcspotlight-wp-theme/main/assets/images/cat-surviving-toxic-cycle.jpeg",
+    "sandraSelfie": "https://raw.githubusercontent.com/Emyres970/narcspotlight-wp-theme/main/assets/images/author-sandra-selfie.jpg",
+    "sandraPortrait": "https://raw.githubusercontent.com/Emyres970/narcspotlight-wp-theme/main/assets/images/author-sandra-portrait.jpg"
   },
   "feeds": {
     "featuredLabel": "Featured",

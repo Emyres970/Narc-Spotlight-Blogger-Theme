@@ -82,10 +82,27 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
 }
 
-/* Hide Blogger layout-only widget title headings inside sections */
+/* Hide Blogger layout-only headings and all auto-migrated legacy gadgets */
 .ns-blog-section > .widget > h2.title,
-.ns-blog-section > .widget > h2 {
-  display: none;
+.ns-blog-section > .widget > h2,
+.ns-blog-section > .widget:not(#Blog1),
+.ns-footer-widgets,
+#Header1,
+#BlogSearch1,
+#BlogArchive1,
+#Label1,
+#ReportAbuse1,
+#PopularPosts1,
+#FeaturedPost1,
+#Attribution1 {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
 }
 
 /* Hard-Shadow CTA Button */

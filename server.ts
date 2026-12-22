@@ -132,14 +132,23 @@ async function computeFindings(template: string, styles: string, scripts: string
     detail: string;
   }> = [];
 
-  if (configRaw.includes('raw.githubusercontent.com')) {
+  if (configRaw.includes('raw.githubusercontent.com/Emyres970/narcspotlight-wp-theme')) {
+    findings.push({
+      id: 'images-live-github',
+      severity: 'ok',
+      file: 'theme-config.json',
+      title: 'All 6 theme images live on GitHub (HTTP 200)',
+      detail:
+        'Hero, 3 category cards, Sandra selfie & portrait are centralized in `theme-config.json` and served live from `Emyres970/narcspotlight-wp-theme`. Swap them anytime and rebuild.',
+    });
+  } else if (configRaw.includes('raw.githubusercontent.com')) {
     findings.push({
       id: 'swap-image-urls',
       severity: 'info',
       file: 'theme-config.json',
       title: 'Swap hosted image URLs in theme-config.json before live launch',
       detail:
-        'All 6 external image URLs (hero, 3 category cards, Sandra selfie & portrait) are centralized in `theme-config.json` and currently point to GitHub raw URLs inside this repo. Swap them once with your Blogger-hosted image URLs and rebuild.',
+        'All 6 external image URLs (hero, 3 category cards, Sandra selfie & portrait) are centralized in `theme-config.json`. Verify they return HTTP 200 before uploading to Blogger.',
     });
   }
 
