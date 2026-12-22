@@ -1,0 +1,64 @@
+{
+  "_comment": "Centralized image URLs and theme settings for Narc Spotlight Blogger Theme. Swap the URLs under 'images' with your Blogger-hosted (blogger.googleusercontent.com) image URLs once, then run `python3 build.py`.",
+  "brand": {
+    "name": "Narc Spotlight",
+    "wordmarkFirst": "NARC",
+    "wordmarkBadge": "SPOTLIGHT",
+    "authorName": "Sandra Iliya",
+    "email": "contact@narcspotlight.xyz",
+    "pinterestUrl": "https://pin.it/7z5WK98LG",
+    "copyrightYear": "2026"
+  },
+  "newsletter": {
+    "provider": "kit",
+    "formId": "10324891",
+    "actionUrl": "https://app.kit.com/forms/10324891/subscriptions"
+  },
+  "images": {
+    "hero": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/hero-narc-spotlight.jpg",
+    "categoryHealing": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/cat-healing-recovery.jpg",
+    "categoryTactics": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/cat-narc-tactic-exposed.jpeg",
+    "categoryToxicCycle": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/cat-surviving-toxic-cycle.jpeg",
+    "sandraSelfie": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/author-sandra-selfie.jpg",
+    "sandraPortrait": "https://raw.githubusercontent.com/Asoshido/MoseB/main/assets/images/author-sandra-portrait.jpg"
+  },
+  "feeds": {
+    "featuredLabel": "Featured",
+    "featuredCount": 4,
+    "latestCount": 6,
+    "categorySections": [
+      {
+        "id": "healing-and-recovery",
+        "titleLine1": "Healing and",
+        "titleLine2": "recovery",
+        "label": "Healing and recovery",
+        "count": 3
+      },
+      {
+        "id": "narc-tactic-exposed",
+        "titleLine1": "Narc Tactic",
+        "titleLine2": "Exposed",
+        "label": "Narc tactic exposed",
+        "count": 3
+      },
+      {
+        "id": "surviving-the-toxic-cycle",
+        "titleLine1": "Surviving The",
+        "titleLine2": "Toxic Cycle",
+        "label": "Surviving the Toxic Cycle",
+        "count": 3
+      }
+    ],
+    "relatedCount": 5,
+    "postsPerPage": 20
+  },
+  "routes": {
+    "blogIndex": "/search?max-results=20",
+    "aboutPage": "/p/about-us.html",
+    "contactPage": "/p/contact-us.html",
+    "privacyPage": "/p/privacy-policy.html",
+    "dmcaPage": "/p/dmca.html",
+    "editorialPage": "/p/editorial-guidelines-policy.html",
+    "termsPage": "/p/terms-of-service.html"
+  }
+}
