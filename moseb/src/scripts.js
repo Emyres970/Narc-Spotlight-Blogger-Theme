@@ -1048,18 +1048,10 @@
           renderFallbackNotFound(root);
           return;
         }
-        var featHtml = page.thumb
-          ? '<figure class="ns-single-featured"><img src="' +
-            escapeHtml(page.thumb) +
-            '" alt="' +
-            escapeHtml(page.title) +
-            '" /></figure>'
-          : '';
         root.innerHTML =
           '<div class="ns-single-main">' +
           '<article class="ns-single-article ns-page-article">' +
           '<h1 class="ns-single-title ns-page-title">' + escapeHtml(page.title) + '</h1>' +
-          featHtml +
           '<div class="ns-single-content ns-page-content">' + sanitizeBodyHtml(page.content) + '</div>' +
           '</article></div>';
         document.title = page.title + ' — Narc Spotlight';

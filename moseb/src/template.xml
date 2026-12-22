@@ -462,11 +462,6 @@
                       <b:loop values='data:posts' var='post'>
                         <article class='ns-single-article ns-page-article'>
                           <h1 class='ns-single-title ns-page-title'><data:post.title/></h1>
-                          <b:if cond='data:post.featuredImage'>
-                            <figure class='ns-single-featured'>
-                              <img expr:alt='data:post.title' expr:src='data:post.featuredImage'/>
-                            </figure>
-                          </b:if>
                           <div class='ns-single-content ns-page-content'>
                             <data:post.body/>
                           </div>
