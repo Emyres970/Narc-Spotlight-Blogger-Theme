@@ -99,7 +99,7 @@ function parseWidgets(xml: string) {
     const sectionAttrs = sectionMatch[1];
     const sectionBody = sectionMatch[2] ?? '';
     const sectionId = /id=['"]([^'"]+)['"]/.exec(sectionAttrs)?.[1] ?? 'unknown';
-    const widgetRegex = /<b:widget\b([^>]*?)\/?>/g;
+    const widgetRegex = /<b:widget(?=\s)([^>]*?)\/?>/g;
     let widgetMatch: RegExpExecArray | null;
     while ((widgetMatch = widgetRegex.exec(sectionBody)) !== null) {
       const attrs = widgetMatch[1];
@@ -715,10 +715,18 @@ function buildPreviewHtml(
         </div>
       </section>
 
-      <section class='ns-loved-section'>
+      <section class='ns-loved-section' id='ns-loved-section'>
         <div class='ns-loved-banner'><h2 class='ns-loved-banner__title'>Posts You Would LOVE!!!</h2></div>
         <div class='ns-loved-frame'>
-          <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-fallback-latest='true' data-ns-feed='featured' data-ns-label='Featured'></div>
+          <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-hybrid-loved='true' data-ns-label='Featured' id='ns-loved-grid'></div>
+          <div class='ns-popular-pool' hidden='hidden' id='ns-popular-pool'>
+            ${PREVIEW_POSTS.slice(3, 7)
+              .map(
+                (p) =>
+                  `<div class='ns-popular-pool__item' data-date='${escapeHtml(p.date)}' data-thumb='${escapeHtml(p.thumb)}' data-title='${escapeHtml(p.title)}' data-url='${escapeHtml(p.url)}'></div>`
+              )
+              .join('')}
+          </div>
         </div>
       </section>
 

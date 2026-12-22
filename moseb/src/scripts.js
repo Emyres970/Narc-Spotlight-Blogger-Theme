@@ -449,6 +449,9 @@
         escapeHtml(post.title) +
         '" /></a>'
       : '';
+    var dateHtml = post.date
+      ? '<time class="ns-post-card__date">' + escapeHtml(post.date) + '</time>'
+      : '';
     return (
       '<article class="ns-post-card">' +
       imgHtml +
@@ -457,11 +460,100 @@
       '">' +
       escapeHtml(post.title) +
       '</a></h3>' +
-      '<time class="ns-post-card__date">' +
-      escapeHtml(post.date) +
-      '</time>' +
+      dateHtml +
       '</article>'
     );
+  }
+
+  /* ------------------------------------------------------------------------
+     Hybrid "Posts You Would LOVE!!!" Section:
+     1) Posts pinned with the 'Featured' label (manual WordPress-style sticky)
+     2) Remaining slots filled from Blogger's real PopularPosts Stats pool
+     3) If still under 4, fill with older non-duplicate posts (skips Latest Posts)
+     ------------------------------------------------------------------------ */
+  function readPopularPool() {
+    var items = document.querySelectorAll('#ns-popular-pool .ns-popular-pool__item');
+    var list = [];
+    items.forEach(function (node) {
+      var url = node.getAttribute('data-url') || '';
+      var title = node.getAttribute('data-title') || '';
+      if (!url || !title) return;
+      list.push({
+        title: title,
+        url: url,
+        pathname: getPathname(url),
+        thumb: node.getAttribute('data-thumb') || '',
+        date: node.getAttribute('data-date') || '',
+        excerpt: '',
+        content: '',
+        labels: []
+      });
+    });
+    return list;
+  }
+
+  function mergeUniquePosts(lists, limit) {
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < lists.length; i++) {
+      var arr = lists[i] || [];
+      for (var j = 0; j < arr.length; j++) {
+        var p = arr[j];
+        if (!p || !p.url) continue;
+        var key = (p.pathname || p.url).toLowerCase();
+        if (window.__NS_PREVIEW_MODE__) {
+          key += '|' + (p.title || '').toLowerCase();
+        }
+        if (seen[key]) continue;
+        seen[key] = true;
+        out.push(p);
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  }
+
+  function initHybridLovedSection() {
+    var grid = document.querySelector('[data-ns-hybrid-loved="true"]');
+    if (!grid) return;
+
+    var count = parseInt(grid.getAttribute('data-ns-count') || '4', 10);
+    var label =
+      grid.getAttribute('data-ns-label') ||
+      (CONFIG.feeds && CONFIG.feeds.featuredLabel) ||
+      'Featured';
+    var emptyMsg =
+      grid.getAttribute('data-ns-empty') ||
+      'Add the Featured label to posts in Blogger or publish more posts to populate this section.';
+    var latestSkip = (CONFIG.feeds && CONFIG.feeds.latestCount) || 6;
+    var popularPosts = readPopularPool();
+
+    fetchFeed(label, count, 1).then(function (featuredRes) {
+      var featuredPosts = featuredRes.posts || [];
+
+      // If no Featured posts exist and Blogger Stats already filled the SSR grid, keep SSR as-is (zero flicker)
+      if (!featuredPosts.length && popularPosts.length >= count) {
+        return;
+      }
+
+      var combined = mergeUniquePosts([featuredPosts, popularPosts], count);
+      if (combined.length >= count) {
+        grid.innerHTML = combined.map(renderCardHtml).join('');
+        return;
+      }
+
+      // Only if BOTH Featured and Blogger Stats total fewer than 4, fill with older posts (skipping Latest Posts)
+      fetchFeed('', latestSkip + count + 4, 1).then(function (recentRes) {
+        var allRecent = recentRes.posts || [];
+        var olderSlice = allRecent.slice(latestSkip);
+        var finalPosts = mergeUniquePosts([combined, olderSlice, allRecent], count);
+        if (!finalPosts.length) {
+          grid.innerHTML = '<p class="ns-feed-empty">' + escapeHtml(emptyMsg) + '</p>';
+          return;
+        }
+        grid.innerHTML = finalPosts.map(renderCardHtml).join('');
+      });
+    });
   }
 
   function initHomeFeeds() {
@@ -1055,6 +1147,7 @@
     initHeader();
     initNewsletter();
     initShareButtons();
+    initHybridLovedSection();
     initHomeFeeds();
     initSinglePost();
     initPagination();

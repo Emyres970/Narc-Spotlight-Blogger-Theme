@@ -172,17 +172,62 @@
           </div>
         </section>
 
-        <!-- Featured Posts ("Posts You Would LOVE!!!") -->
-        <section class='ns-loved-section'>
-          <div class='ns-loved-banner'>
-            <h2 class='ns-loved-banner__title'>Posts You Would LOVE!!!</h2>
-          </div>
-          <div class='ns-loved-frame'>
-            <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-empty='Add the Featured label to posts in Blogger to feature them here.' data-ns-fallback-latest='true' data-ns-feed='featured' data-ns-label='Featured'>
-              <p class='ns-feed-empty'>Loading featured posts...</p>
-            </div>
-          </div>
-        </section>
+      </b:if>
+
+      <!-- 2b. HYBRID "POSTS YOU WOULD LOVE!!!" (Pinned 'Featured' label + Real Blogger Most-Viewed Stats) -->
+      <b:section class='ns-popular-section' id='popular-loved' name='Posts You Would LOVE (Most Viewed)' showaddelement='no'>
+        <b:widget id='PopularPosts1' locked='true' title='Posts You Would LOVE!!!' type='PopularPosts' version='2' visible='true'>
+          <b:widget-settings>
+            <b:widget-setting name='numItemsToShow'>8</b:widget-setting>
+            <b:widget-setting name='showThumbnails'>true</b:widget-setting>
+            <b:widget-setting name='showSnippets'>false</b:widget-setting>
+            <b:widget-setting name='timeRange'>ALL_TIME</b:widget-setting>
+          </b:widget-settings>
+          <b:includable id='main' var='this'>
+            <b:if cond='data:view.isHomepage'>
+              <section class='ns-loved-section' id='ns-loved-section'>
+                <div class='ns-loved-banner'>
+                  <h2 class='ns-loved-banner__title'>Posts You Would LOVE!!!</h2>
+                </div>
+                <div class='ns-loved-frame'>
+                  <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-empty='Add the Featured label to posts in Blogger or publish more posts to populate this section.' data-ns-hybrid-loved='true' data-ns-label='Featured' id='ns-loved-grid'>
+                    <b:if cond='data:posts'>
+                      <b:loop index='i' values='data:posts' var='post'>
+                        <b:if cond='data:i &lt; 4'>
+                          <article class='ns-post-card'>
+                            <b:if cond='data:post.featuredImage'>
+                              <a class='ns-post-card__thumb' expr:href='data:post.url'>
+                                <img expr:alt='data:post.title' expr:src='data:post.featuredImage' loading='lazy'/>
+                              </a>
+                            </b:if>
+                            <h3 class='ns-post-card__title'>
+                              <a expr:href='data:post.url'><data:post.title/></a>
+                            </h3>
+                            <b:if cond='data:post.date'>
+                              <time class='ns-post-card__date'><data:post.date/></time>
+                            </b:if>
+                          </article>
+                        </b:if>
+                      </b:loop>
+                    <b:else/>
+                      <p class='ns-feed-empty'>Loading popular posts...</p>
+                    </b:if>
+                  </div>
+                  <!-- Hidden SSR pool of up to 8 real most-viewed posts from Blogger Stats for hybrid Featured + Popular merging -->
+                  <div class='ns-popular-pool' hidden='hidden' id='ns-popular-pool'>
+                    <b:loop values='data:posts' var='post'>
+                      <div class='ns-popular-pool__item' expr:data-date='data:post.date' expr:data-thumb='data:post.featuredImage' expr:data-title='data:post.title' expr:data-url='data:post.url'/>
+                    </b:loop>
+                  </div>
+                </div>
+              </section>
+            </b:if>
+          </b:includable>
+        </b:widget>
+      </b:section>
+
+      <!-- 2c. HOMEPAGE (continued after popular-loved section) -->
+      <b:if cond='data:view.isHomepage'>
 
         <!-- Latest Posts -->
         <div class='ns-strip-header'>

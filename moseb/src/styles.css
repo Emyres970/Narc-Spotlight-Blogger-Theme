@@ -85,14 +85,16 @@ h1, h2, h3, h4, h5, h6 {
 /* Hide Blogger layout-only headings and all auto-migrated legacy gadgets */
 .ns-blog-section > .widget > h2.title,
 .ns-blog-section > .widget > h2,
+.ns-popular-section > .widget > h2.title,
+.ns-popular-section > .widget > h2,
 .ns-blog-section > .widget:not(#Blog1),
 .ns-footer-widgets,
+.ns-popular-pool,
 #Header1,
 #BlogSearch1,
 #BlogArchive1,
 #Label1,
 #ReportAbuse1,
-#PopularPosts1,
 #FeaturedPost1,
 #Attribution1 {
   display: none !important;
@@ -103,6 +105,13 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0 !important;
   border: 0 !important;
   overflow: hidden !important;
+}
+
+.ns-popular-section,
+.ns-popular-section > .widget {
+  margin: 0;
+  padding: 0;
+  width: 100%;
 }
 
 /* Hard-Shadow CTA Button */
