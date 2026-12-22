@@ -424,6 +424,7 @@ function renderFooterHtml(): string {
             <li><a href='/api/preview?view=page'>About Us</a></li>
             <li><a href='/api/preview?view=page'>Contact Us</a></li>
             <li><a href='/api/preview?view=page'>Privacy Policy</a></li>
+            <li><a href='/api/preview?view=page'>Disclaimer</a></li>
             <li><a href='/api/preview?view=blog'>Blog</a></li>
             <li><a href='/api/preview?view=page'>DMCA</a></li>
             <li><a href='/api/preview?view=page'>Editorial Guidelines Policy</a></li>
@@ -523,14 +524,14 @@ function buildPreviewHtml(
           <figure class='ns-single-featured'>
             <img alt='${escapeHtml(post.title)}' src='${post.thumb}'/>
           </figure>
-          <div aria-label='Share this article' class='ns-share-row'>
-            <a aria-label='Share on Facebook' class='ns-share-btn ns-share-btn--facebook' href='#'>
+          <div aria-label='Share this article' class='ns-share-row' data-share-image='${post.thumb}' data-share-title='${escapeHtml(post.title)}' data-share-url='https://narcspotlight.blogspot.com/'>
+            <a aria-label='Share on Facebook' class='ns-share-btn ns-share-btn--facebook' data-share-net='facebook' href='#' rel='noopener noreferrer' target='_blank'>
               <svg width='16' height='16' viewBox='0 0 24 24' fill='currentColor'><path d='M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z'/></svg>
             </a>
-            <a aria-label='Share on Pinterest' class='ns-share-btn ns-share-btn--pinterest' href='#'>
+            <a aria-label='Share on Pinterest' class='ns-share-btn ns-share-btn--pinterest' data-share-net='pinterest' href='#' rel='noopener noreferrer' target='_blank'>
               <svg width='16' height='16' viewBox='0 0 24 24' fill='currentColor'><path d='M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.26 1.04-.29 1.19-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.61-2.28 6.52-5.44 6.52-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z'/></svg>
             </a>
-            <a aria-label='Share on X' class='ns-share-btn ns-share-btn--x' href='#'>
+            <a aria-label='Share on X' class='ns-share-btn ns-share-btn--x' data-share-net='x' href='#' rel='noopener noreferrer' target='_blank'>
               <svg width='15' height='15' viewBox='0 0 24 24' fill='currentColor'><path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'/></svg>
             </a>
           </div>
@@ -708,7 +709,7 @@ function buildPreviewHtml(
       <section class='ns-loved-section'>
         <div class='ns-loved-banner'><h2 class='ns-loved-banner__title'>Posts You Would LOVE!!!</h2></div>
         <div class='ns-loved-frame'>
-          <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-feed='featured' data-ns-label='Featured'></div>
+          <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-fallback-latest='true' data-ns-feed='featured' data-ns-label='Featured'></div>
         </div>
       </section>
 

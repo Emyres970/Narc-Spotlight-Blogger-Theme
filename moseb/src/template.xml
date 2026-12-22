@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true'
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true'
       expr:dir='data:blog.languageDirection' lang='en'
       xmlns='http://www.w3.org/1999/xhtml'
       xmlns:b='http://www.google.com/2005/gml/b'
@@ -39,7 +39,7 @@
               <li><a class='ns-nav__link' href='/search/label/Spotting%20the%20Narcissist'>Spotting the Narcissist</a></li>
               <li><a class='ns-nav__link' href='/search/label/Surviving%20the%20Toxic%20Cycle'>Surviving the Toxic Cycle</a></li>
               <li><a class='ns-nav__link' href='/p/about-us.html'>About Us</a></li>
-              <li><a class='ns-nav__link' href='/p/contact-us.html'>Contact Us</a></li>
+              <li><a class='ns-nav__link' href='/p/contact-narc-spotlight.html'>Contact Us</a></li>
             </ul>
           </nav>
 
@@ -72,7 +72,7 @@
             <li><a class='ns-mobile-drawer__link' href='/search/label/Spotting%20the%20Narcissist'>Spotting the Narcissist</a></li>
             <li><a class='ns-mobile-drawer__link' href='/search/label/Surviving%20the%20Toxic%20Cycle'>Surviving the Toxic Cycle</a></li>
             <li><a class='ns-mobile-drawer__link' href='/p/about-us.html'>About Us</a></li>
-            <li><a class='ns-mobile-drawer__link' href='/p/contact-us.html'>Contact Us</a></li>
+            <li><a class='ns-mobile-drawer__link' href='/p/contact-narc-spotlight.html'>Contact Us</a></li>
           </ul>
         </nav>
       </div>
@@ -93,447 +93,514 @@
 
     <!-- MAIN CONTENT -->
     <main class='ns-main' id='main-content' role='main'>
-      <b:section class='ns-blog-section' id='main' name='Main Content' showaddelement='no'>
-        <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2'>
+
+      <!-- 1. 404 ERROR PAGE (outside Blog1 so it always renders) -->
+      <b:if cond='data:view.isError'>
+        <div class='ns-error-main'>
+          <div class='ns-error-inner'>
+            <h1 class='ns-error-code'>404</h1>
+            <h2 class='ns-error-heading'>We couldn&#39;t find that page.</h2>
+            <p class='ns-error-text'>The page may have moved or been removed. Search for what you need below or return to the homepage.</p>
+            <form action='/search' class='ns-inline-search-form' method='get' role='search'>
+              <input aria-label='Search articles' name='q' placeholder='Search articles...' type='search'/>
+              <button type='submit'>Search</button>
+            </form>
+            <div class='ns-error-cta'>
+              <a class='ns-hard-shadow-btn' expr:href='data:blog.homepageUrl'>Back to Homepage</a>
+            </div>
+          </div>
+        </div>
+      </b:if>
+
+      <!-- 2. HOMEPAGE (outside Blog1 so it is 100% immune to Blogger widget cache issues) -->
+      <b:if cond='data:view.isHomepage'>
+        <!-- Hero Section -->
+        <section class='ns-hero'>
+          <div class='ns-hero__columns'>
+            <div>
+              <h1 class='ns-hero__title'>See the Patterns.<br/>Trust Yourself Again.</h1>
+              <p class='ns-hero__lead'>Understand the patterns behind narcissistic relationships, recognise the tactics that keep you confused, and find your way back to trusting yourself. Through personal stories, practical guides and honest insights, Narc Spotlight helps you make sense of what you&#39;ve experienced.</p>
+              <a class='ns-hard-shadow-btn' href='/search?max-results=20'>Explore Narc Spotlight</a>
+            </div>
+            <div class='ns-hero__frame-wrap'>
+              <figure class='ns-hero__photo'>
+                <img alt='Reflective woman sitting beside a sunlit window' src='{{IMG_HERO}}'/>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <!-- Where Would You Like to Start? -->
+        <section class='ns-categories' id='where-to-start'>
+          <h2 class='ns-categories__heading'>Where would you like to start?</h2>
+          <div class='ns-categories__grid'>
+            <article class='ns-cat-card'>
+              <figure class='ns-cat-card__image'>
+                <img alt='Healing and recovery collection' src='{{IMG_CAT_HEALING}}'/>
+              </figure>
+              <a class='ns-overlap-btn' href='/search/label/Healing%20and%20recovery'>Show Me More</a>
+              <h3 class='ns-cat-card__label'>Healing and recovery</h3>
+            </article>
+            <article class='ns-cat-card'>
+              <figure class='ns-cat-card__image'>
+                <img alt='Narc tactic exposed collection' src='{{IMG_CAT_TACTICS}}'/>
+              </figure>
+              <a class='ns-overlap-btn' href='/search/label/Narc%20tactic%20exposed'>Show Me More</a>
+              <h3 class='ns-cat-card__label'>Narc tactic exposed</h3>
+            </article>
+            <article class='ns-cat-card'>
+              <figure class='ns-cat-card__image'>
+                <img alt='Surviving the Toxic Cycle collection' src='{{IMG_CAT_TOXIC}}'/>
+              </figure>
+              <a class='ns-overlap-btn' href='/search/label/Surviving%20the%20Toxic%20Cycle'>Show Me More</a>
+              <h3 class='ns-cat-card__label'>Surviving the Toxic Cycle</h3>
+            </article>
+          </div>
+        </section>
+
+        <!-- Newsletter Signup Banner (Kit Form ID 10324891) -->
+        <section class='ns-newsletter' id='newsletter'>
+          <div class='ns-newsletter__inner'>
+            <h2 class='ns-newsletter__title'>LET&#39;S MAKE SENSE OF WHAT YOU&#39;VE BEEN THROUGH.</h2>
+            <p class='ns-newsletter__sub'>&#10022; THOUGHTFUL INSIGHTS ON MANIPULATION, NARCISSISTIC RELATIONSHIPS AND THE JOURNEY BACK TO YOURSELF &#10022;</p>
+            <form class='ns-newsletter-form' data-kit-action='{{KIT_ACTION_URL}}' method='post' novalidate='novalidate'>
+              <input aria-label='Name' class='ns-newsletter-form__input' name='name' placeholder='Name' type='text'/>
+              <input aria-label='Email' class='ns-newsletter-form__input' name='email' placeholder='Email' required='required' type='email'/>
+              <button class='ns-newsletter-form__submit' type='submit'>Get the Newsletter</button>
+              <p aria-live='polite' class='ns-newsletter-form__status'/>
+            </form>
+          </div>
+        </section>
+
+        <!-- Featured Posts ("Posts You Would LOVE!!!") -->
+        <section class='ns-loved-section'>
+          <div class='ns-loved-banner'>
+            <h2 class='ns-loved-banner__title'>Posts You Would LOVE!!!</h2>
+          </div>
+          <div class='ns-loved-frame'>
+            <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-empty='Add the Featured label to posts in Blogger to feature them here.' data-ns-fallback-latest='true' data-ns-feed='featured' data-ns-label='Featured'>
+              <p class='ns-feed-empty'>Loading featured posts...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Latest Posts -->
+        <div class='ns-strip-header'>
+          <div class='ns-strip-header__inner'>
+            <h2 class='ns-strip-header__title'>Latest<br/>Posts</h2>
+            <a class='ns-see-all-btn' href='/search?max-results=20'>See<br/>All</a>
+          </div>
+        </div>
+        <section class='ns-feed-section'>
+          <div class='ns-feed-frame'>
+            <div class='ns-post-grid ns-post-grid--3' data-ns-count='6' data-ns-empty='Publish posts in Blogger to populate Latest Posts.' data-ns-feed='latest' data-ns-label=''>
+              <p class='ns-feed-empty'>Loading latest posts...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Label Feed 1: Healing and recovery -->
+        <div class='ns-strip-header'>
+          <div class='ns-strip-header__inner'>
+            <h2 class='ns-strip-header__title'>Healing and<br/>recovery</h2>
+            <a class='ns-see-all-btn' href='/search/label/Healing%20and%20recovery'>See<br/>All</a>
+          </div>
+        </div>
+        <section class='ns-feed-section'>
+          <div class='ns-feed-frame'>
+            <div class='ns-post-grid ns-post-grid--3' data-ns-count='3' data-ns-empty='Add the Healing and recovery label to display posts here.' data-ns-feed='cat-healing' data-ns-label='Healing and recovery'>
+              <p class='ns-feed-empty'>Loading posts...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Label Feed 2: Narc tactic exposed -->
+        <div class='ns-strip-header'>
+          <div class='ns-strip-header__inner'>
+            <h2 class='ns-strip-header__title'>Narc Tactic<br/>Exposed</h2>
+            <a class='ns-see-all-btn' href='/search/label/Narc%20tactic%20exposed'>See<br/>All</a>
+          </div>
+        </div>
+        <section class='ns-feed-section'>
+          <div class='ns-feed-frame'>
+            <div class='ns-post-grid ns-post-grid--3' data-ns-count='3' data-ns-empty='Add the Narc tactic exposed label to display posts here.' data-ns-feed='cat-tactics' data-ns-label='Narc tactic exposed'>
+              <p class='ns-feed-empty'>Loading posts...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Label Feed 3: Surviving the Toxic Cycle -->
+        <div class='ns-strip-header'>
+          <div class='ns-strip-header__inner'>
+            <h2 class='ns-strip-header__title'>Surviving The<br/>Toxic Cycle</h2>
+            <a class='ns-see-all-btn' href='/search/label/Surviving%20the%20Toxic%20Cycle'>See<br/>All</a>
+          </div>
+        </div>
+        <section class='ns-feed-section'>
+          <div class='ns-feed-frame'>
+            <div class='ns-post-grid ns-post-grid--3' data-ns-count='3' data-ns-empty='Add the Surviving the Toxic Cycle label to display posts here.' data-ns-feed='cat-toxic' data-ns-label='Surviving the Toxic Cycle'>
+              <p class='ns-feed-empty'>Loading posts...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Meet Sandra Author Spotlight -->
+        <section class='ns-author-section' id='meet-sandra'>
+          <div class='ns-author-columns'>
+            <div class='ns-polaroid-stack'>
+              <div class='ns-polaroid ns-polaroid--top'>
+                <img alt='Sandra Iliya selfie portrait' src='{{IMG_SANDRA_SELFIE}}'/>
+              </div>
+              <div class='ns-polaroid ns-polaroid--bottom'>
+                <img alt='Sandra Iliya smiling portrait' src='{{IMG_SANDRA_PORTRAIT}}'/>
+                <p class='ns-polaroid-signature'>Sandra Iliya</p>
+              </div>
+            </div>
+            <div class='ns-author__bio'>
+              <p class='ns-author__eyebrow'>MEET SANDRA</p>
+              <h2 class='ns-author__greeting'>Well, hello!</h2>
+              <p>I&#39;m <strong>Sandra Iliya</strong>, and I spent almost two years in a coercive relationship that left me questioning things I had once been certain about.</p>
+              <p>When I finally left, I had a lot to make sense of. The confusing behaviour, the control, and all the little things I hadn&#39;t fully recognised while I was living through them.</p>
+              <p>That experience is part of why I started <strong>Narc Spotlight</strong>. It&#39;s where I write about narcissistic behaviour, the patterns behind toxic relationships, and what it takes to understand your experience and find your footing again.</p>
+              <p>No judgement. No pretending these things are easy to figure out. Just honest stories, clear explanations, and a little more clarity along the way.</p>
+              <p><strong>I&#39;m so glad you&#39;re here.</strong></p>
+              <div class='ns-author__cta'>
+                <a class='ns-hard-shadow-btn' href='/p/about-us.html'>Learn More About Sandra</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </b:if>
+
+      <!-- 3. BLOG1 SECTION (Posts, Static Pages, Search, Label, Archive) -->
+      <!-- Uses fresh section id 'main-posts' + visible='true' + classic Blogger v3 syntax -->
+      <b:section class='ns-blog-section' id='main-posts' name='Main Posts' showaddelement='yes'>
+        <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
           <b:includable id='main' var='top'>
+            <b:if cond='data:view.isHomepage'>
+              <!-- Homepage sections render directly above outside Blog1 -->
+            <b:else/>
+              <b:if cond='data:view.isError'>
+                <!-- 404 renders directly above outside Blog1 -->
+              <b:else/>
 
-            <!-- 1. 404 ERROR PAGE -->
-            <b:if cond='data:view.isError'>
-              <div class='ns-error-main'>
-                <div class='ns-error-inner'>
-                  <h1 class='ns-error-code'>404</h1>
-                  <h2 class='ns-error-heading'>We couldn&#39;t find that page.</h2>
-                  <p class='ns-error-text'>The page may have moved or been removed. Search for what you need below or return to the homepage.</p>
-                  <form action='/search' class='ns-inline-search-form' method='get' role='search'>
-                    <input aria-label='Search articles' name='q' placeholder='Search articles...' type='search'/>
-                    <button type='submit'>Search</button>
-                  </form>
-                  <div class='ns-error-cta'>
-                    <a class='ns-hard-shadow-btn' expr:href='data:blog.homepageUrl'>Back to Homepage</a>
-                  </div>
-                </div>
-              </div>
-
-            <!-- 2. HOMEPAGE -->
-            <b:elseif cond='data:view.isHomepage'/>
-
-              <!-- Hero Section -->
-              <section class='ns-hero'>
-                <div class='ns-hero__columns'>
-                  <div>
-                    <h1 class='ns-hero__title'>See the Patterns.<br/>Trust Yourself Again.</h1>
-                    <p class='ns-hero__lead'>Understand the patterns behind narcissistic relationships, recognise the tactics that keep you confused, and find your way back to trusting yourself. Through personal stories, practical guides and honest insights, Narc Spotlight helps you make sense of what you&#39;ve experienced.</p>
-                    <a class='ns-hard-shadow-btn' href='/search?max-results=20'>Explore Narc Spotlight</a>
-                  </div>
-                  <div class='ns-hero__frame-wrap'>
-                    <figure class='ns-hero__photo'>
-                      <img alt='Reflective woman sitting beside a sunlit window' src='{{IMG_HERO}}'/>
-                    </figure>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Where Would You Like to Start? -->
-              <section class='ns-categories' id='where-to-start'>
-                <h2 class='ns-categories__heading'>Where would you like to start?</h2>
-                <div class='ns-categories__grid'>
-                  <article class='ns-cat-card'>
-                    <figure class='ns-cat-card__image'>
-                      <img alt='Healing and recovery collection' src='{{IMG_CAT_HEALING}}'/>
-                    </figure>
-                    <a class='ns-overlap-btn' href='/search/label/Healing%20and%20recovery'>Show Me More</a>
-                    <h3 class='ns-cat-card__label'>Healing and recovery</h3>
-                  </article>
-                  <article class='ns-cat-card'>
-                    <figure class='ns-cat-card__image'>
-                      <img alt='Narc tactic exposed collection' src='{{IMG_CAT_TACTICS}}'/>
-                    </figure>
-                    <a class='ns-overlap-btn' href='/search/label/Narc%20tactic%20exposed'>Show Me More</a>
-                    <h3 class='ns-cat-card__label'>Narc tactic exposed</h3>
-                  </article>
-                  <article class='ns-cat-card'>
-                    <figure class='ns-cat-card__image'>
-                      <img alt='Surviving the Toxic Cycle collection' src='{{IMG_CAT_TOXIC}}'/>
-                    </figure>
-                    <a class='ns-overlap-btn' href='/search/label/Surviving%20the%20Toxic%20Cycle'>Show Me More</a>
-                    <h3 class='ns-cat-card__label'>Surviving the Toxic Cycle</h3>
-                  </article>
-                </div>
-              </section>
-
-              <!-- Newsletter Signup Banner (Kit Form ID 10324891) -->
-              <section class='ns-newsletter' id='newsletter'>
-                <div class='ns-newsletter__inner'>
-                  <h2 class='ns-newsletter__title'>LET&#39;S MAKE SENSE OF WHAT YOU&#39;VE BEEN THROUGH.</h2>
-                  <p class='ns-newsletter__sub'>&#10022; THOUGHTFUL INSIGHTS ON MANIPULATION, NARCISSISTIC RELATIONSHIPS AND THE JOURNEY BACK TO YOURSELF &#10022;</p>
-                  <form class='ns-newsletter-form' data-kit-action='{{KIT_ACTION_URL}}' method='post' novalidate='novalidate'>
-                    <input aria-label='Name' class='ns-newsletter-form__input' name='name' placeholder='Name' type='text'/>
-                    <input aria-label='Email' class='ns-newsletter-form__input' name='email' placeholder='Email' required='required' type='email'/>
-                    <button class='ns-newsletter-form__submit' type='submit'>Get the Newsletter</button>
-                    <p aria-live='polite' class='ns-newsletter-form__status'/>
-                  </form>
-                </div>
-              </section>
-
-              <!-- Featured Posts ("Posts You Would LOVE!!!") -->
-              <section class='ns-loved-section'>
-                <div class='ns-loved-banner'>
-                  <h2 class='ns-loved-banner__title'>Posts You Would LOVE!!!</h2>
-                </div>
-                <div class='ns-loved-frame'>
-                  <div class='ns-post-grid ns-post-grid--4' data-ns-count='4' data-ns-empty='Add the Featured label to posts in Blogger to feature them here.' data-ns-feed='featured' data-ns-label='Featured'>
-                    <p class='ns-feed-empty'>Loading featured posts...</p>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Latest Posts -->
-              <div class='ns-strip-header'>
-                <div class='ns-strip-header__inner'>
-                  <h2 class='ns-strip-header__title'>Latest<br/>Posts</h2>
-                  <a class='ns-see-all-btn' href='/search?max-results=20'>See<br/>All</a>
-                </div>
-              </div>
-              <section class='ns-feed-section'>
-                <div class='ns-feed-frame'>
-                  <div class='ns-post-grid ns-post-grid--3' data-ns-count='6' data-ns-empty='Publish posts in Blogger to populate Latest Posts.' data-ns-feed='latest' data-ns-label=''>
-                    <p class='ns-feed-empty'>Loading latest posts...</p>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Label Feed 1: Healing and recovery -->
-              <div class='ns-strip-header'>
-                <div class='ns-strip-header__inner'>
-                  <h2 class='ns-strip-header__title'>Healing and<br/>recovery</h2>
-                  <a class='ns-see-all-btn' href='/search/label/Healing%20and%20recovery'>See<br/>All</a>
-                </div>
-              </div>
-              <section class='ns-feed-section'>
-                <div class='ns-feed-frame'>
-                  <div class='ns-post-grid ns-post-grid--3' data-ns-count='3' data-ns-empty='Add the Healing and recovery label to display posts here.' data-ns-feed='cat-healing' data-ns-label='Healing and recovery'>
-                    <p class='ns-feed-empty'>Loading posts...</p>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Label Feed 2: Narc tactic exposed -->
-              <div class='ns-strip-header'>
-                <div class='ns-strip-header__inner'>
-                  <h2 class='ns-strip-header__title'>Narc Tactic<br/>Exposed</h2>
-                  <a class='ns-see-all-btn' href='/search/label/Narc%20tactic%20exposed'>See<br/>All</a>
-                </div>
-              </div>
-              <section class='ns-feed-section'>
-                <div class='ns-feed-frame'>
-                  <div class='ns-post-grid ns-post-grid--3' data-ns-count='3' data-ns-empty='Add the Narc tactic exposed label to display posts here.' data-ns-feed='cat-tactics' data-ns-label='Narc tactic exposed'>
-                    <p class='ns-feed-empty'>Loading posts...</p>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Label Feed 3: Surviving the Toxic Cycle -->
-              <div class='ns-strip-header'>
-                <div class='ns-strip-header__inner'>
-                  <h2 class='ns-strip-header__title'>Surviving The<br/>Toxic Cycle</h2>
-                  <a class='ns-see-all-btn' href='/search/label/Surviving%20the%20Toxic%20Cycle'>See<br/>All</a>
-                </div>
-              </div>
-              <section class='ns-feed-section'>
-                <div class='ns-feed-frame'>
-                  <div class='ns-post-grid ns-post-grid--3' data-ns-count='3' data-ns-empty='Add the Surviving the Toxic Cycle label to display posts here.' data-ns-feed='cat-toxic' data-ns-label='Surviving the Toxic Cycle'>
-                    <p class='ns-feed-empty'>Loading posts...</p>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Meet Sandra Author Spotlight -->
-              <section class='ns-author-section' id='meet-sandra'>
-                <div class='ns-author-columns'>
-                  <div class='ns-polaroid-stack'>
-                    <div class='ns-polaroid ns-polaroid--top'>
-                      <img alt='Sandra Iliya selfie portrait' src='{{IMG_SANDRA_SELFIE}}'/>
-                    </div>
-                    <div class='ns-polaroid ns-polaroid--bottom'>
-                      <img alt='Sandra Iliya smiling portrait' src='{{IMG_SANDRA_PORTRAIT}}'/>
-                      <p class='ns-polaroid-signature'>Sandra Iliya</p>
-                    </div>
-                  </div>
-                  <div class='ns-author__bio'>
-                    <p class='ns-author__eyebrow'>MEET SANDRA</p>
-                    <h2 class='ns-author__greeting'>Well, hello!</h2>
-                    <p>I&#39;m <strong>Sandra Iliya</strong>, and I spent almost two years in a coercive relationship that left me questioning things I had once been certain about.</p>
-                    <p>When I finally left, I had a lot to make sense of. The confusing behaviour, the control, and all the little things I hadn&#39;t fully recognised while I was living through them.</p>
-                    <p>That experience is part of why I started <strong>Narc Spotlight</strong>. It&#39;s where I write about narcissistic behaviour, the patterns behind toxic relationships, and what it takes to understand your experience and find your footing again.</p>
-                    <p>No judgement. No pretending these things are easy to figure out. Just honest stories, clear explanations, and a little more clarity along the way.</p>
-                    <p><strong>I&#39;m so glad you&#39;re here.</strong></p>
-                    <div class='ns-author__cta'>
-                      <a class='ns-hard-shadow-btn' href='/p/about-us.html'>Learn More About Sandra</a>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-            <!-- 3. SINGLE POST -->
-            <b:elseif cond='data:view.isPost'/>
-              <div class='ns-single-main'>
-                <b:loop values='data:posts' var='post'>
-                  <article class='ns-single-article' itemscope='itemscope' itemtype='https://schema.org/BlogPosting'>
-                    <nav aria-label='Breadcrumb' class='ns-breadcrumbs'>
-                      <a expr:href='data:blog.homepageUrl'>Home</a>
-                      <b:if cond='data:post.labels.notEmpty'>
-                        <span class='ns-breadcrumbs__sep'>&#187;</span>
-                        <a expr:href='data:post.labels.first.url'><data:post.labels.first.name/></a>
-                      </b:if>
-                      <span class='ns-breadcrumbs__sep'>&#187;</span>
-                      <span><data:post.title/></span>
-                    </nav>
-
-                    <h1 class='ns-single-title' itemprop='headline'><data:post.title/></h1>
-
-                    <div class='ns-single-meta'>
-                      <time itemprop='datePublished'><data:post.date/></time>
-                      <span>by</span>
-                      <a class='ns-single-meta__author' href='/p/about-us.html' itemprop='author'>Sandra Iliya</a>
-                    </div>
-
-                    <b:if cond='data:post.featuredImage'>
-                      <figure class='ns-single-featured'>
-                        <img expr:alt='data:post.title' expr:src='resizeImage(data:post.featuredImage, 1200)' itemprop='image'/>
-                      </figure>
-                    </b:if>
-
-                    <div aria-label='Share this article' class='ns-share-row'>
-                      <a aria-label='Share on Facebook' class='ns-share-btn ns-share-btn--facebook' expr:href='&quot;https://www.facebook.com/sharer/sharer.php?u=&quot; + data:post.url.canonical' rel='noopener noreferrer' target='_blank'>
-                        <svg aria-hidden='true' fill='currentColor' height='16' viewBox='0 0 24 24' width='16'>
-                          <path d='M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z'/>
-                        </svg>
-                      </a>
-                      <a aria-label='Share on Pinterest' class='ns-share-btn ns-share-btn--pinterest' expr:href='&quot;https://pinterest.com/pin/create/button/?url=&quot; + data:post.url.canonical + &quot;&amp;description=&quot; + data:post.title' rel='noopener noreferrer' target='_blank'>
-                        <svg aria-hidden='true' fill='currentColor' height='16' viewBox='0 0 24 24' width='16'>
-                          <path d='M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.26 1.04-.29 1.19-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.61-2.28 6.52-5.44 6.52-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z'/>
-                        </svg>
-                      </a>
-                      <a aria-label='Share on X' class='ns-share-btn ns-share-btn--x' expr:href='&quot;https://twitter.com/intent/tweet?url=&quot; + data:post.url.canonical + &quot;&amp;text=&quot; + data:post.title' rel='noopener noreferrer' target='_blank'>
-                        <svg aria-hidden='true' fill='currentColor' height='15' viewBox='0 0 24 24' width='15'>
-                          <path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'/>
-                        </svg>
-                      </a>
-                    </div>
-
-                    <div class='ns-single-content' itemprop='articleBody'>
-                      <data:post.body/>
-                    </div>
-
-                    <div class='ns-post-footer-nav'>
-                      <b:if cond='data:post.labels.notEmpty'>
-                        <div class='ns-post-footer-nav__row'>
-                          <span aria-hidden='true' class='ns-post-footer-nav__icon'>
-                            <svg fill='currentColor' height='18' viewBox='0 0 24 24' width='18'>
-                              <path d='M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/>
-                            </svg>
-                          </span>
-                          <span class='ns-post-footer-nav__links'>
-                            <b:loop index='i' values='data:post.labels' var='label'>
-                              <b:if cond='data:i &gt; 0'>, </b:if>
-                              <a expr:href='data:label.url'><data:label.name/></a>
-                            </b:loop>
-                          </span>
-                        </div>
-                      </b:if>
-                      <b:if cond='data:olderPageUrl'>
-                        <div class='ns-post-footer-nav__row'>
-                          <span aria-hidden='true' class='ns-post-footer-nav__icon'>
-                            <svg fill='none' height='16' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' viewBox='0 0 24 24' width='16'>
-                              <polyline points='15 18 9 12 15 6'/>
-                            </svg>
-                          </span>
-                          <a class='ns-post-footer-nav__links' expr:href='data:olderPageUrl'>Previous Post</a>
-                        </div>
-                      </b:if>
-                      <b:if cond='data:newerPageUrl'>
-                        <div class='ns-post-footer-nav__row'>
-                          <span aria-hidden='true' class='ns-post-footer-nav__icon'>
-                            <svg fill='none' height='16' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' viewBox='0 0 24 24' width='16'>
-                              <polyline points='9 18 15 12 9 6'/>
-                            </svg>
-                          </span>
-                          <a class='ns-post-footer-nav__links' expr:href='data:newerPageUrl'>Next Post</a>
-                        </div>
-                      </b:if>
-                    </div>
-
-                    <aside aria-label='About Sandra Iliya' class='ns-single-author-box'>
-                      <figure class='ns-single-author-box__photo'>
-                        <img alt='Sandra Iliya' src='{{IMG_SANDRA_SELFIE}}'/>
-                      </figure>
-                      <p class='ns-single-author-box__bio'>
-                        <strong>Sandra Iliya</strong> here, founder and Senior Editor of Narc Spotlight. After spending almost two years in a coercive relationship, I launched this site to help people recognise narcissistic behaviour, understand the patterns behind toxic relationships, and rebuild trust in themselves. <a href='/p/about-us.html'>Learn More!</a>
-                      </p>
-                      <div class='ns-single-author-box__socials'>
-                        <a aria-label='Pinterest' class='ns-single-author-box__social-btn' href='https://pin.it/7z5WK98LG' rel='noopener noreferrer' target='_blank'>
-                          <svg aria-hidden='true' fill='currentColor' height='18' viewBox='0 0 24 24' width='18'>
-                            <path d='M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.26 1.04-.29 1.19-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.61-2.28 6.52-5.44 6.52-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z'/>
-                          </svg>
-                        </a>
-                        <a aria-label='Email Sandra' class='ns-single-author-box__social-btn' href='mailto:contact@narcspotlight.xyz'>
-                          <svg aria-hidden='true' fill='none' height='18' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24' width='18'>
-                            <rect height='16' rx='2' width='20' x='2' y='4'/>
-                            <path d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/>
-                          </svg>
-                        </a>
-                      </div>
-                    </aside>
-                  </article>
-
-                  <!-- Cream Related Posts Strip -->
-                  <section aria-label='Related Posts' class='ns-related-posts'>
-                    <div class='ns-related-posts__inner'>
-                      <b:if cond='data:post.labels.notEmpty'>
-                        <ul class='ns-related-posts__list' expr:data-ns-current-url='data:post.url.canonical' expr:data-ns-label='data:post.labels.first.name' id='ns-related-posts-list'/>
-                      <b:else/>
-                        <ul class='ns-related-posts__list' expr:data-ns-current-url='data:post.url.canonical' data-ns-label='' id='ns-related-posts-list'/>
-                      </b:if>
-                    </div>
-                  </section>
-                </b:loop>
-              </div>
-
-            <!-- 4. STATIC PAGES (/p/*.html) -->
-            <b:elseif cond='data:view.isPage'/>
-              <div class='ns-single-main'>
-                <b:loop values='data:posts' var='post'>
-                  <article class='ns-single-article ns-page-article'>
-                    <h1 class='ns-single-title ns-page-title'><data:post.title/></h1>
-                    <b:if cond='data:post.featuredImage'>
-                      <figure class='ns-single-featured'>
-                        <img expr:alt='data:post.title' expr:src='resizeImage(data:post.featuredImage, 1200)'/>
-                      </figure>
-                    </b:if>
-                    <div class='ns-single-content ns-page-content'>
-                      <data:post.body/>
-                    </div>
-                  </article>
-                </b:loop>
-              </div>
-
-            <!-- 5. SEARCH RESULTS (Query search only) -->
-            <b:elseif cond='data:view.isSearch and data:view.search.query'/>
-              <div class='ns-search-main'>
-                <div class='ns-search-header-card'>
-                  <h1 class='ns-search-title'>Search Results for: <data:view.search.query/></h1>
-                </div>
-
-                <b:if cond='data:posts.empty'>
-                  <div class='ns-search-empty-card'>
-                    <p class='ns-error-text'>Sorry, no articles matched your search. Try searching for another keyword below.</p>
-                    <form action='/search' class='ns-inline-search-form' method='get' role='search'>
-                      <input aria-label='Search Narc Spotlight' name='q' placeholder='Search Narc Spotlight...' type='search'/>
-                      <button type='submit'>Search</button>
-                    </form>
-                  </div>
-                <b:else/>
-                  <div class='ns-search-list'>
+                <!-- SINGLE POST -->
+                <b:if cond='data:view.isPost'>
+                  <div class='ns-single-main'>
                     <b:loop values='data:posts' var='post'>
-                      <article class='ns-search-card'>
-                        <h2 class='ns-search-card__title'>
-                          <a expr:href='data:post.url'><data:post.title/></a>
-                        </h2>
+                      <article class='ns-single-article' itemscope='itemscope' itemtype='https://schema.org/BlogPosting'>
+                        <nav aria-label='Breadcrumb' class='ns-breadcrumbs'>
+                          <a expr:href='data:blog.homepageUrl'>Home</a>
+                          <b:if cond='data:post.labels'>
+                            <span class='ns-breadcrumbs__sep'>&#187;</span>
+                            <a expr:href='data:post.labels.first.url'><data:post.labels.first.name/></a>
+                          </b:if>
+                          <span class='ns-breadcrumbs__sep'>&#187;</span>
+                          <span><data:post.title/></span>
+                        </nav>
+
+                        <h1 class='ns-single-title' itemprop='headline'><data:post.title/></h1>
+
                         <div class='ns-single-meta'>
-                          <time><data:post.date/></time>
+                          <time itemprop='datePublished'><data:post.date/></time>
                           <span>by</span>
-                          <a class='ns-single-meta__author' href='/p/about-us.html'>Sandra Iliya</a>
+                          <a class='ns-single-meta__author' href='/p/about-us.html' itemprop='author'>Sandra Iliya</a>
                         </div>
+
                         <b:if cond='data:post.featuredImage'>
-                          <a class='ns-search-card__featured' expr:href='data:post.url'>
-                            <img expr:alt='data:post.title' expr:src='resizeImage(data:post.featuredImage, 960)'/>
+                          <figure class='ns-single-featured'>
+                            <img expr:alt='data:post.title' expr:src='data:post.featuredImage' itemprop='image'/>
+                          </figure>
+                        </b:if>
+
+                        <div aria-label='Share this article' class='ns-share-row' expr:data-share-image='data:post.featuredImage' expr:data-share-title='data:post.title' expr:data-share-url='data:post.url'>
+                          <a aria-label='Share on Facebook' class='ns-share-btn ns-share-btn--facebook' data-share-net='facebook' href='#' rel='noopener noreferrer' target='_blank'>
+                            <svg aria-hidden='true' fill='currentColor' height='16' viewBox='0 0 24 24' width='16'>
+                              <path d='M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z'/>
+                            </svg>
                           </a>
-                        </b:if>
-                        <p class='ns-search-card__excerpt'><data:post.snippets.short/></p>
-                        <b:if cond='data:post.labels.notEmpty'>
-                          <div class='ns-post-footer-nav__row ns-search-card__cats'>
-                            <span aria-hidden='true' class='ns-post-footer-nav__icon'>
-                              <svg fill='currentColor' height='18' viewBox='0 0 24 24' width='18'>
-                                <path d='M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/>
+                          <a aria-label='Share on Pinterest' class='ns-share-btn ns-share-btn--pinterest' data-share-net='pinterest' href='#' rel='noopener noreferrer' target='_blank'>
+                            <svg aria-hidden='true' fill='currentColor' height='16' viewBox='0 0 24 24' width='16'>
+                              <path d='M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.26 1.04-.29 1.19-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.61-2.28 6.52-5.44 6.52-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z'/>
+                            </svg>
+                          </a>
+                          <a aria-label='Share on X' class='ns-share-btn ns-share-btn--x' data-share-net='x' href='#' rel='noopener noreferrer' target='_blank'>
+                            <svg aria-hidden='true' fill='currentColor' height='15' viewBox='0 0 24 24' width='15'>
+                              <path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'/>
+                            </svg>
+                          </a>
+                        </div>
+
+                        <div class='ns-single-content' itemprop='articleBody'>
+                          <data:post.body/>
+                        </div>
+
+                        <div class='ns-post-footer-nav'>
+                          <b:if cond='data:post.labels'>
+                            <div class='ns-post-footer-nav__row'>
+                              <span aria-hidden='true' class='ns-post-footer-nav__icon'>
+                                <svg fill='currentColor' height='18' viewBox='0 0 24 24' width='18'>
+                                  <path d='M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/>
+                                </svg>
+                              </span>
+                              <span class='ns-post-footer-nav__links'>
+                                <b:loop index='i' values='data:post.labels' var='label'>
+                                  <b:if cond='data:i &gt; 0'>, </b:if>
+                                  <a expr:href='data:label.url'><data:label.name/></a>
+                                </b:loop>
+                              </span>
+                            </div>
+                          </b:if>
+                          <b:if cond='data:olderPageUrl'>
+                            <div class='ns-post-footer-nav__row'>
+                              <span aria-hidden='true' class='ns-post-footer-nav__icon'>
+                                <svg fill='none' height='16' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' viewBox='0 0 24 24' width='16'>
+                                  <polyline points='15 18 9 12 15 6'/>
+                                </svg>
+                              </span>
+                              <a class='ns-post-footer-nav__links' expr:href='data:olderPageUrl'>Previous Post</a>
+                            </div>
+                          </b:if>
+                          <b:if cond='data:newerPageUrl'>
+                            <div class='ns-post-footer-nav__row'>
+                              <span aria-hidden='true' class='ns-post-footer-nav__icon'>
+                                <svg fill='none' height='16' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' viewBox='0 0 24 24' width='16'>
+                                  <polyline points='9 18 15 12 9 6'/>
+                                </svg>
+                              </span>
+                              <a class='ns-post-footer-nav__links' expr:href='data:newerPageUrl'>Next Post</a>
+                            </div>
+                          </b:if>
+                        </div>
+
+                        <aside aria-label='About Sandra Iliya' class='ns-single-author-box'>
+                          <figure class='ns-single-author-box__photo'>
+                            <img alt='Sandra Iliya' src='{{IMG_SANDRA_SELFIE}}'/>
+                          </figure>
+                          <p class='ns-single-author-box__bio'>
+                            <strong>Sandra Iliya</strong> here, founder and Senior Editor of Narc Spotlight. After spending almost two years in a coercive relationship, I launched this site to help people recognise narcissistic behaviour, understand the patterns behind toxic relationships, and rebuild trust in themselves. <a href='/p/about-us.html'>Learn More!</a>
+                          </p>
+                          <div class='ns-single-author-box__socials'>
+                            <a aria-label='Pinterest' class='ns-single-author-box__social-btn' href='https://pin.it/7z5WK98LG' rel='noopener noreferrer' target='_blank'>
+                              <svg aria-hidden='true' fill='currentColor' height='18' viewBox='0 0 24 24' width='18'>
+                                <path d='M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.26 1.04-.29 1.19-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.61-2.28 6.52-5.44 6.52-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z'/>
                               </svg>
-                            </span>
-                            <span class='ns-post-footer-nav__links'>
-                              <b:loop index='i' values='data:post.labels' var='label'>
-                                <b:if cond='data:i &gt; 0'>, </b:if>
-                                <a expr:href='data:label.url'><data:label.name/></a>
-                              </b:loop>
-                            </span>
+                            </a>
+                            <a aria-label='Email Sandra' class='ns-single-author-box__social-btn' href='mailto:contact@narcspotlight.xyz'>
+                              <svg aria-hidden='true' fill='none' height='18' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24' width='18'>
+                                <rect height='16' rx='2' width='20' x='2' y='4'/>
+                                <path d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/>
+                              </svg>
+                            </a>
                           </div>
-                        </b:if>
+                        </aside>
                       </article>
+
+                      <!-- Cream Related Posts Strip -->
+                      <section aria-label='Related Posts' class='ns-related-posts'>
+                        <div class='ns-related-posts__inner'>
+                          <b:if cond='data:post.labels'>
+                            <ul class='ns-related-posts__list' expr:data-ns-current-url='data:post.url' expr:data-ns-label='data:post.labels.first.name' id='ns-related-posts-list'/>
+                          <b:else/>
+                            <ul class='ns-related-posts__list' data-ns-label='' expr:data-ns-current-url='data:post.url' id='ns-related-posts-list'/>
+                          </b:if>
+                        </div>
+                      </section>
                     </b:loop>
                   </div>
 
-                  <nav aria-label='Search pagination' class='ns-search-pagination'>
-                    <b:if cond='data:newerPageUrl'>
-                      <a expr:href='data:newerPageUrl'>&#8592; Previous</a>
-                    </b:if>
-                    <b:if cond='data:olderPageUrl'>
-                      <a expr:href='data:olderPageUrl'>Next &#8594;</a>
-                    </b:if>
-                  </nav>
-                </b:if>
-              </div>
+                <b:else/>
 
-            <!-- 6. LABEL / ARCHIVE / BLOG PAGES -->
-            <b:else/>
-              <div class='ns-archive-main'>
-                <header class='ns-archive-header'>
-                  <div class='ns-archive-header__inner'>
-                    <b:if cond='data:view.isLabelSearch'>
-                      <h1 class='ns-archive-header__title'><data:view.search.label/></h1>
-                    <b:elseif cond='data:view.isArchive'/>
-                      <h1 class='ns-archive-header__title'><data:blog.pageName/></h1>
-                    <b:else/>
-                      <h1 class='ns-archive-header__title'>Blogs</h1>
-                    </b:if>
-                  </div>
-                </header>
-
-                <section class='ns-archive-section'>
-                  <div class='ns-archive-frame'>
-                    <div class='ns-archive-grid' id='ns-archive-grid'>
-                      <b:if cond='data:posts.empty'>
-                        <p class='ns-feed-empty'>No posts have been published here yet.</p>
-                      <b:else/>
-                        <b:loop values='data:posts' var='post'>
-                          <article class='ns-archive-card'>
-                            <b:if cond='data:post.featuredImage'>
-                              <a class='ns-archive-card__image' expr:href='data:post.url'>
-                                <img expr:alt='data:post.title' expr:src='resizeImage(data:post.featuredImage, 800, &quot;16:10&quot;)'/>
-                              </a>
-                            </b:if>
-                            <h2 class='ns-archive-card__title'>
-                              <a expr:href='data:post.url'><data:post.title/></a>
-                            </h2>
-                            <p class='ns-archive-card__date'><data:post.date/></p>
-                            <p class='ns-archive-card__excerpt'><data:post.snippets.short/></p>
-                          </article>
-                        </b:loop>
-                      </b:if>
+                  <!-- STATIC PAGES (/p/*.html) -->
+                  <b:if cond='data:view.isPage'>
+                    <div class='ns-single-main'>
+                      <b:loop values='data:posts' var='post'>
+                        <article class='ns-single-article ns-page-article'>
+                          <h1 class='ns-single-title ns-page-title'><data:post.title/></h1>
+                          <b:if cond='data:post.featuredImage'>
+                            <figure class='ns-single-featured'>
+                              <img expr:alt='data:post.title' expr:src='data:post.featuredImage'/>
+                            </figure>
+                          </b:if>
+                          <div class='ns-single-content ns-page-content'>
+                            <data:post.body/>
+                          </div>
+                        </article>
+                      </b:loop>
                     </div>
-                  </div>
 
-                  <nav aria-label='Pagination' class='ns-archive-pagination' data-ns-pagination='archive' data-ns-per-page='20' expr:data-ns-label='data:view.isLabelSearch ? data:view.search.label : &quot;&quot;'>
-                    <b:if cond='data:newerPageUrl'>
-                      <a class='ns-page-btn' expr:href='data:newerPageUrl'>Previous</a>
+                  <b:else/>
+
+                  <!-- LABEL ARCHIVE (/search/label/*) -->
+                  <b:if cond='data:view.isLabelSearch'>
+                    <div class='ns-archive-main'>
+                      <header class='ns-archive-header'>
+                        <div class='ns-archive-header__inner'>
+                          <h1 class='ns-archive-header__title'><data:view.search.label/></h1>
+                        </div>
+                      </header>
+
+                      <section class='ns-archive-section'>
+                        <div class='ns-archive-frame'>
+                          <div class='ns-archive-grid' id='ns-archive-grid'>
+                            <b:if cond='data:posts.empty'>
+                              <p class='ns-feed-empty'>No posts have been published here yet.</p>
+                            <b:else/>
+                              <b:loop values='data:posts' var='post'>
+                                <article class='ns-archive-card'>
+                                  <b:if cond='data:post.featuredImage'>
+                                    <a class='ns-archive-card__image' expr:href='data:post.url'>
+                                      <img expr:alt='data:post.title' expr:src='data:post.featuredImage'/>
+                                    </a>
+                                  </b:if>
+                                  <h2 class='ns-archive-card__title'>
+                                    <a expr:href='data:post.url'><data:post.title/></a>
+                                  </h2>
+                                  <p class='ns-archive-card__date'><data:post.date/></p>
+                                  <p class='ns-archive-card__excerpt'><data:post.snippets.short/></p>
+                                </article>
+                              </b:loop>
+                            </b:if>
+                          </div>
+                        </div>
+
+                        <nav aria-label='Pagination' class='ns-archive-pagination' data-ns-pagination='archive' data-ns-per-page='20'>
+                          <b:if cond='data:newerPageUrl'>
+                            <a class='ns-page-btn' expr:href='data:newerPageUrl'>Previous</a>
+                          </b:if>
+                          <b:if cond='data:olderPageUrl'>
+                            <a class='ns-page-btn' expr:href='data:olderPageUrl'>Next</a>
+                          </b:if>
+                        </nav>
+                      </section>
+                    </div>
+
+                  <b:else/>
+
+                    <!-- KEYWORD SEARCH RESULTS (/search?q=...) -->
+                    <b:if cond='data:view.isSearch and data:view.search.query'>
+                      <div class='ns-search-main'>
+                        <div class='ns-search-header-card'>
+                          <h1 class='ns-search-title'>Search Results for: <data:view.search.query/></h1>
+                        </div>
+
+                        <b:if cond='data:posts.empty'>
+                          <div class='ns-search-empty-card'>
+                            <p class='ns-error-text'>Sorry, no articles matched your search. Try searching for another keyword below.</p>
+                            <form action='/search' class='ns-inline-search-form' method='get' role='search'>
+                              <input aria-label='Search Narc Spotlight' name='q' placeholder='Search Narc Spotlight...' type='search'/>
+                              <button type='submit'>Search</button>
+                            </form>
+                          </div>
+                        <b:else/>
+                          <div class='ns-search-list'>
+                            <b:loop values='data:posts' var='post'>
+                              <article class='ns-search-card'>
+                                <h2 class='ns-search-card__title'>
+                                  <a expr:href='data:post.url'><data:post.title/></a>
+                                </h2>
+                                <div class='ns-single-meta'>
+                                  <time><data:post.date/></time>
+                                  <span>by</span>
+                                  <a class='ns-single-meta__author' href='/p/about-us.html'>Sandra Iliya</a>
+                                </div>
+                                <b:if cond='data:post.featuredImage'>
+                                  <a class='ns-search-card__featured' expr:href='data:post.url'>
+                                    <img expr:alt='data:post.title' expr:src='data:post.featuredImage'/>
+                                  </a>
+                                </b:if>
+                                <p class='ns-search-card__excerpt'><data:post.snippets.short/></p>
+                                <b:if cond='data:post.labels'>
+                                  <div class='ns-post-footer-nav__row ns-search-card__cats'>
+                                    <span aria-hidden='true' class='ns-post-footer-nav__icon'>
+                                      <svg fill='currentColor' height='18' viewBox='0 0 24 24' width='18'>
+                                        <path d='M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/>
+                                      </svg>
+                                    </span>
+                                    <span class='ns-post-footer-nav__links'>
+                                      <b:loop index='i' values='data:post.labels' var='label'>
+                                        <b:if cond='data:i &gt; 0'>, </b:if>
+                                        <a expr:href='data:label.url'><data:label.name/></a>
+                                      </b:loop>
+                                    </span>
+                                  </div>
+                                </b:if>
+                              </article>
+                            </b:loop>
+                          </div>
+
+                          <nav aria-label='Search pagination' class='ns-search-pagination'>
+                            <b:if cond='data:newerPageUrl'>
+                              <a expr:href='data:newerPageUrl'>&#8592; Previous</a>
+                            </b:if>
+                            <b:if cond='data:olderPageUrl'>
+                              <a expr:href='data:olderPageUrl'>Next &#8594;</a>
+                            </b:if>
+                          </nav>
+                        </b:if>
+                      </div>
+
+                    <b:else/>
+
+                      <!-- ARCHIVE / BLOG INDEX (/search?max-results=20 or date archive) -->
+                      <div class='ns-archive-main'>
+                        <header class='ns-archive-header'>
+                          <div class='ns-archive-header__inner'>
+                            <b:if cond='data:view.isArchive'>
+                              <h1 class='ns-archive-header__title'><data:blog.pageName/></h1>
+                            <b:else/>
+                              <h1 class='ns-archive-header__title'>Blogs</h1>
+                            </b:if>
+                          </div>
+                        </header>
+
+                        <section class='ns-archive-section'>
+                          <div class='ns-archive-frame'>
+                            <div class='ns-archive-grid' id='ns-archive-grid'>
+                              <b:if cond='data:posts.empty'>
+                                <p class='ns-feed-empty'>No posts have been published here yet.</p>
+                              <b:else/>
+                                <b:loop values='data:posts' var='post'>
+                                  <article class='ns-archive-card'>
+                                    <b:if cond='data:post.featuredImage'>
+                                      <a class='ns-archive-card__image' expr:href='data:post.url'>
+                                        <img expr:alt='data:post.title' expr:src='data:post.featuredImage'/>
+                                      </a>
+                                    </b:if>
+                                    <h2 class='ns-archive-card__title'>
+                                      <a expr:href='data:post.url'><data:post.title/></a>
+                                    </h2>
+                                    <p class='ns-archive-card__date'><data:post.date/></p>
+                                    <p class='ns-archive-card__excerpt'><data:post.snippets.short/></p>
+                                  </article>
+                                </b:loop>
+                              </b:if>
+                            </div>
+                          </div>
+
+                          <nav aria-label='Pagination' class='ns-archive-pagination' data-ns-pagination='archive' data-ns-per-page='20'>
+                            <b:if cond='data:newerPageUrl'>
+                              <a class='ns-page-btn' expr:href='data:newerPageUrl'>Previous</a>
+                            </b:if>
+                            <b:if cond='data:olderPageUrl'>
+                              <a class='ns-page-btn' expr:href='data:olderPageUrl'>Next</a>
+                            </b:if>
+                          </nav>
+                        </section>
+                      </div>
                     </b:if>
-                    <b:if cond='data:olderPageUrl'>
-                      <a class='ns-page-btn' expr:href='data:olderPageUrl'>Next</a>
-                    </b:if>
-                  </nav>
-                </section>
-              </div>
+                  </b:if>
+                </b:if>
+              </b:if>
             </b:if>
-
+            </b:if>
           </b:includable>
         </b:widget>
       </b:section>
+
+      <!-- Fallback container used automatically if Blogger layout cache omits Blog1 on non-homepage routes -->
+      <div id='ns-fallback-root'/>
+
     </main>
 
     <!-- FOOTER -->
@@ -553,8 +620,9 @@
           <h3 class='ns-footer__heading'>Useful Links</h3>
           <ul class='ns-footer__links'>
             <li><a href='/p/about-us.html'>About Us</a></li>
-            <li><a href='/p/contact-us.html'>Contact Us</a></li>
+            <li><a href='/p/contact-narc-spotlight.html'>Contact Us</a></li>
             <li><a href='/p/privacy-policy.html'>Privacy Policy</a></li>
+            <li><a href='/p/disclaimer.html'>Disclaimer</a></li>
             <li><a href='/search?max-results=20'>Blog</a></li>
             <li><a href='/p/dmca.html'>DMCA</a></li>
             <li><a href='/p/editorial-guidelines-policy.html'>Editorial Guidelines Policy</a></li>
@@ -586,8 +654,7 @@
       <hr class='ns-footer__divider'/>
       <p class='ns-footer__copyright'>&#169; 2026 Narc Spotlight | All Rights Reserved</p>
 
-      <!-- Hidden Blogger Attribution Section (keeps native widget support clean) -->
-      <b:section class='ns-footer-widgets' id='footer' name='Footer Widgets' showaddelement='no'/>
+      <b:section class='ns-footer-widgets' id='footer' name='Footer Widgets' showaddelement='yes'/>
     </footer>
 
   </div>

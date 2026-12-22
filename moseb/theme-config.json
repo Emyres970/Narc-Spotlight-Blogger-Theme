@@ -55,8 +55,9 @@
   "routes": {
     "blogIndex": "/search?max-results=20",
     "aboutPage": "/p/about-us.html",
-    "contactPage": "/p/contact-us.html",
+    "contactPage": "/p/contact-narc-spotlight.html",
     "privacyPage": "/p/privacy-policy.html",
+    "disclaimerPage": "/p/disclaimer.html",
     "dmcaPage": "/p/dmca.html",
     "editorialPage": "/p/editorial-guidelines-policy.html",
     "termsPage": "/p/terms-of-service.html"

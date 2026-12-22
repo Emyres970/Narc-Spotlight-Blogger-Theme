@@ -6,6 +6,14 @@
   'use strict';
 
   var CONFIG = window.NARC_SPOTLIGHT_CONFIG || {
+    brand: {
+      authorName: 'Sandra Iliya',
+      email: 'contact@narcspotlight.xyz',
+      pinterestUrl: 'https://pin.it/7z5WK98LG'
+    },
+    images: {
+      sandraSelfie: ''
+    },
     newsletter: {
       formId: '10324891',
       actionUrl: 'https://app.kit.com/forms/10324891/subscriptions'
@@ -17,6 +25,9 @@
       categorySections: [],
       relatedCount: 5,
       postsPerPage: 20
+    },
+    routes: {
+      aboutPage: '/p/about-us.html'
     }
   };
 
@@ -27,6 +38,11 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeBodyHtml(html) {
+    if (!html) return '';
+    return String(html).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   }
 
   function formatDate(isoString) {
@@ -63,6 +79,25 @@
       .replace(/\/s72-w[0-9]+-h[0-9]+-c(\/|$)/, '/w800-h500-c$1');
   }
 
+  function getPathname(url) {
+    if (!url) return '';
+    try {
+      return new URL(url, window.location.origin).pathname;
+    } catch (e) {
+      return String(url).replace(/^https?:\/\/[^/]+/i, '').split('?')[0].split('#')[0];
+    }
+  }
+
+  function getLabelFromPath() {
+    var match = /^\/search\/label\/([^/?#]+)/.exec(window.location.pathname);
+    if (!match || !match[1]) return '';
+    try {
+      return decodeURIComponent(match[1].replace(/\+/g, ' '));
+    } catch (e) {
+      return match[1];
+    }
+  }
+
   function normalizeEntry(entry) {
     var title = entry.title && entry.title.$t ? entry.title.$t : 'Untitled';
     var url = '#';
@@ -86,40 +121,21 @@
     var labels = (entry.category || []).map(function (c) {
       return c.term;
     });
-    var rawText =
-      (entry.summary && entry.summary.$t) ||
-      (entry.content && entry.content.$t) ||
-      '';
+    var fullHtml = (entry.content && entry.content.$t) || '';
+    var rawText = (entry.summary && entry.summary.$t) || fullHtml || '';
     return {
       title: title,
       url: url,
+      pathname: getPathname(url),
       thumb: thumb,
       date: formatDate(entry.published && entry.published.$t),
       excerpt: truncateWords(stripHtml(rawText), 24),
+      content: fullHtml || rawText,
       labels: labels
     };
   }
 
-  function fetchFeed(label, maxResults, startIndex) {
-    var max = maxResults || 6;
-    var start = startIndex || 1;
-
-    // Optional local preview hook injected by preview server when offline
-    if (window.__NS_PREVIEW_FEED__ && typeof window.__NS_PREVIEW_FEED__ === 'function') {
-      return Promise.resolve(window.__NS_PREVIEW_FEED__(label, max, start));
-    }
-
-    var base = '/feeds/posts/default';
-    if (label) {
-      base += '/-/' + encodeURIComponent(label);
-    }
-    var endpoint =
-      base +
-      '?alt=json&max-results=' +
-      encodeURIComponent(String(max)) +
-      '&start-index=' +
-      encodeURIComponent(String(start));
-
+  function fetchFeedUrl(endpoint) {
     return fetch(endpoint)
       .then(function (res) {
         if (!res.ok) throw new Error('Feed request failed');
@@ -137,6 +153,39 @@
       .catch(function () {
         return { posts: [], total: 0 };
       });
+  }
+
+  function fetchFeed(label, maxResults, startIndex, query) {
+    var max = maxResults || 6;
+    var start = startIndex || 1;
+
+    // Optional local preview hook injected by preview server when offline
+    if (window.__NS_PREVIEW_FEED__ && typeof window.__NS_PREVIEW_FEED__ === 'function') {
+      return Promise.resolve(window.__NS_PREVIEW_FEED__(label, max, start, query));
+    }
+
+    var base = '/feeds/posts/default';
+    if (label) {
+      base += '/-/' + encodeURIComponent(label);
+    }
+    var endpoint =
+      base +
+      '?alt=json&max-results=' +
+      encodeURIComponent(String(max)) +
+      '&start-index=' +
+      encodeURIComponent(String(start));
+    if (query) {
+      endpoint += '&q=' + encodeURIComponent(query);
+    }
+
+    return fetchFeedUrl(endpoint);
+  }
+
+  function fetchPagesFeed(maxResults) {
+    var max = maxResults || 50;
+    var endpoint =
+      '/feeds/pages/default?alt=json&max-results=' + encodeURIComponent(String(max));
+    return fetchFeedUrl(endpoint);
   }
 
   /* ------------------------------------------------------------------------
@@ -261,7 +310,7 @@
     });
 
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 900) {
+      if (window.innerWidth > 1120) {
         closeMenu();
       }
     });
@@ -350,7 +399,45 @@
   }
 
   /* ------------------------------------------------------------------------
-     Homepage JSON Feed Grids
+     Share Buttons (URL-encoded safely in JS instead of fragile Blogger expr)
+     ------------------------------------------------------------------------ */
+  function initShareButtons() {
+    var rows = document.querySelectorAll('.ns-share-row');
+    rows.forEach(function (row) {
+      var shareUrl = row.getAttribute('data-share-url') || window.location.href;
+      var shareTitle = row.getAttribute('data-share-title') || document.title || '';
+      var shareImage = row.getAttribute('data-share-image') || '';
+
+      var fb = row.querySelector('[data-share-net="facebook"]');
+      if (fb) {
+        fb.href =
+          'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl);
+      }
+
+      var pin = row.querySelector('[data-share-net="pinterest"]');
+      if (pin) {
+        pin.href =
+          'https://pinterest.com/pin/create/button/?url=' +
+          encodeURIComponent(shareUrl) +
+          '&media=' +
+          encodeURIComponent(shareImage) +
+          '&description=' +
+          encodeURIComponent(shareTitle);
+      }
+
+      var x = row.querySelector('[data-share-net="x"]');
+      if (x) {
+        x.href =
+          'https://twitter.com/intent/tweet?url=' +
+          encodeURIComponent(shareUrl) +
+          '&text=' +
+          encodeURIComponent(shareTitle);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Homepage JSON Feed Grids (with automatic latest-post fallback for Featured)
      ------------------------------------------------------------------------ */
   function renderCardHtml(post) {
     var imgHtml = post.thumb
@@ -382,16 +469,27 @@
     containers.forEach(function (el) {
       var label = el.getAttribute('data-ns-label') || '';
       var count = parseInt(el.getAttribute('data-ns-count') || '3', 10);
+      var allowFallback = el.getAttribute('data-ns-fallback-latest') === 'true';
       var emptyMsg =
         el.getAttribute('data-ns-empty') ||
         'Publish posts in Blogger to populate this section.';
 
       fetchFeed(label, count, 1).then(function (res) {
-        if (!res.posts.length) {
-          el.innerHTML = '<p class="ns-feed-empty">' + escapeHtml(emptyMsg) + '</p>';
+        if (res.posts.length) {
+          el.innerHTML = res.posts.map(renderCardHtml).join('');
           return;
         }
-        el.innerHTML = res.posts.map(renderCardHtml).join('');
+        if (allowFallback && label) {
+          fetchFeed('', count, 1).then(function (latest) {
+            if (!latest.posts.length) {
+              el.innerHTML = '<p class="ns-feed-empty">' + escapeHtml(emptyMsg) + '</p>';
+              return;
+            }
+            el.innerHTML = latest.posts.map(renderCardHtml).join('');
+          });
+          return;
+        }
+        el.innerHTML = '<p class="ns-feed-empty">' + escapeHtml(emptyMsg) + '</p>';
       });
     });
   }
@@ -404,11 +502,20 @@
     var body = document.querySelector('.ns-single-content');
 
     if (featured && body) {
-      var featuredSrc = (featured.getAttribute('src') || '').split('?')[0].replace(/\/(w\d+|s\d+)[^/]*\//, '/');
+      var featuredSrc = (featured.getAttribute('src') || '')
+        .split('?')[0]
+        .replace(/\/(w\d+|s\d+)[^/]*\//, '/');
       var firstImg = body.querySelector('img');
       if (firstImg) {
-        var firstSrc = (firstImg.getAttribute('src') || '').split('?')[0].replace(/\/(w\d+|s\d+)[^/]*\//, '/');
-        if (featuredSrc && firstSrc && (firstSrc === featuredSrc || firstSrc.indexOf(featuredSrc.split('/').pop()) !== -1)) {
+        var firstSrc = (firstImg.getAttribute('src') || '')
+          .split('?')[0]
+          .replace(/\/(w\d+|s\d+)[^/]*\//, '/');
+        if (
+          featuredSrc &&
+          firstSrc &&
+          (firstSrc === featuredSrc ||
+            firstSrc.indexOf(featuredSrc.split('/').pop()) !== -1)
+        ) {
           var wrapper = firstImg.closest('.separator, figure, p');
           if (wrapper && wrapper.textContent.trim() === '') {
             wrapper.remove();
@@ -426,8 +533,13 @@
       var maxRelated = (CONFIG.feeds && CONFIG.feeds.relatedCount) || 5;
 
       function populate(posts) {
+        var currentPath = getPathname(currentUrl);
         var filtered = posts.filter(function (p) {
-          return p.url !== currentUrl && p.url !== window.location.href;
+          return (
+            p.url !== currentUrl &&
+            p.url !== window.location.href &&
+            (!currentPath || p.pathname !== currentPath)
+          );
         });
         var slice = filtered.slice(0, maxRelated);
         if (!slice.length) {
@@ -455,14 +567,138 @@
   }
 
   /* ------------------------------------------------------------------------
-     Archive / Label / Blog / Search Client-Side Numbered Pagination
+     Shared Card Builders for Archive & Search Views
+     ------------------------------------------------------------------------ */
+  function buildArchiveCard(post) {
+    var img = post.thumb
+      ? '<a class="ns-archive-card__image" href="' +
+        escapeHtml(post.url) +
+        '"><img loading="lazy" src="' +
+        escapeHtml(post.thumb) +
+        '" alt="' +
+        escapeHtml(post.title) +
+        '" /></a>'
+      : '';
+    return (
+      '<article class="ns-archive-card">' +
+      img +
+      '<h2 class="ns-archive-card__title"><a href="' +
+      escapeHtml(post.url) +
+      '">' +
+      escapeHtml(post.title) +
+      '</a></h2>' +
+      '<p class="ns-archive-card__date">' +
+      escapeHtml(post.date) +
+      '</p>' +
+      '<p class="ns-archive-card__excerpt">' +
+      escapeHtml(post.excerpt) +
+      '</p>' +
+      '</article>'
+    );
+  }
+
+  function buildSearchCard(post) {
+    var authorName = (CONFIG.brand && CONFIG.brand.authorName) || 'Sandra Iliya';
+    var aboutUrl = (CONFIG.routes && CONFIG.routes.aboutPage) || '/p/about-us.html';
+    var img = post.thumb
+      ? '<a class="ns-search-card__featured" href="' +
+        escapeHtml(post.url) +
+        '"><img loading="lazy" src="' +
+        escapeHtml(post.thumb) +
+        '" alt="' +
+        escapeHtml(post.title) +
+        '" /></a>'
+      : '';
+    var labelsHtml = post.labels.length
+      ? '<div class="ns-post-footer-nav__row ns-search-card__cats">' +
+        '<span aria-hidden="true" class="ns-post-footer-nav__icon">' +
+        '<svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18">' +
+        '<path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>' +
+        '</svg></span>' +
+        '<span class="ns-post-footer-nav__links">' +
+        post.labels
+          .map(function (lbl) {
+            return (
+              '<a href="/search/label/' +
+              encodeURIComponent(lbl) +
+              '">' +
+              escapeHtml(lbl) +
+              '</a>'
+            );
+          })
+          .join(', ') +
+        '</span></div>'
+      : '';
+
+    return (
+      '<article class="ns-search-card">' +
+      '<h2 class="ns-search-card__title"><a href="' +
+      escapeHtml(post.url) +
+      '">' +
+      escapeHtml(post.title) +
+      '</a></h2>' +
+      '<div class="ns-single-meta"><time>' +
+      escapeHtml(post.date) +
+      '</time><span>by</span><a class="ns-single-meta__author" href="' +
+      escapeHtml(aboutUrl) +
+      '">' +
+      escapeHtml(authorName) +
+      '</a></div>' +
+      img +
+      '<p class="ns-search-card__excerpt">' +
+      escapeHtml(post.excerpt) +
+      '</p>' +
+      labelsHtml +
+      '</article>'
+    );
+  }
+
+  function buildNumberedPagerHtml(currentPage, total, perPage, extraParams) {
+    if (!total || total <= perPage) return '';
+    var totalPages = Math.ceil(total / perPage);
+    var parts = [];
+    var baseUrl = window.location.pathname;
+    var baseParams = new URLSearchParams(extraParams || window.location.search);
+    baseParams.set('max-results', String(perPage));
+
+    function pageHref(num) {
+      var p = new URLSearchParams(baseParams.toString());
+      p.set('page', String(num));
+      return baseUrl + '?' + p.toString();
+    }
+
+    if (currentPage > 1) {
+      parts.push('<a class="ns-page-btn" href="' + pageHref(currentPage - 1) + '">Previous</a>');
+    }
+
+    for (var i = 1; i <= totalPages; i++) {
+      if (i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
+        if (i === currentPage) {
+          parts.push('<span class="ns-page-btn is-current">' + i + '</span>');
+        } else {
+          parts.push('<a class="ns-page-btn" href="' + pageHref(i) + '">' + i + '</a>');
+        }
+      } else if (i === currentPage - 2 || i === currentPage + 2) {
+        parts.push('<span class="ns-page-dots">...</span>');
+      }
+    }
+
+    if (currentPage < totalPages) {
+      parts.push('<a class="ns-page-btn" href="' + pageHref(currentPage + 1) + '">Next</a>');
+    }
+
+    return parts.join('');
+  }
+
+  /* ------------------------------------------------------------------------
+     Archive / Label / Blog Client-Side Numbered Pagination
      ------------------------------------------------------------------------ */
   function initPagination() {
     var pager = document.querySelector('[data-ns-pagination]');
     if (!pager) return;
 
-    var mode = pager.getAttribute('data-ns-pagination'); // 'archive' or 'search'
-    var label = pager.getAttribute('data-ns-label') || '';
+    var mode = pager.getAttribute('data-ns-pagination');
+    var label = pager.getAttribute('data-ns-label') || getLabelFromPath();
     var perPage = parseInt(pager.getAttribute('data-ns-per-page') || '20', 10);
     var grid = document.getElementById('ns-archive-grid');
 
@@ -477,81 +713,340 @@
       );
 
       fetchFeed(label, perPage, (currentPage - 1) * perPage + 1).then(function (res) {
-        if (!res.total || res.total <= perPage) {
+        var pagerHtml = buildNumberedPagerHtml(currentPage, res.total, perPage);
+        if (!pagerHtml) {
           pager.hidden = true;
           return;
         }
-        var totalPages = Math.ceil(res.total / perPage);
-
-        function buildArchiveCard(post) {
-          var img = post.thumb
-            ? '<a class="ns-archive-card__image" href="' +
-              escapeHtml(post.url) +
-              '"><img loading="lazy" src="' +
-              escapeHtml(post.thumb) +
-              '" alt="' +
-              escapeHtml(post.title) +
-              '" /></a>'
-            : '';
-          return (
-            '<article class="ns-archive-card">' +
-            img +
-            '<h2 class="ns-archive-card__title"><a href="' +
-            escapeHtml(post.url) +
-            '">' +
-            escapeHtml(post.title) +
-            '</a></h2>' +
-            '<p class="ns-archive-card__date">' +
-            escapeHtml(post.date) +
-            '</p>' +
-            '<p class="ns-archive-card__excerpt">' +
-            escapeHtml(post.excerpt) +
-            '</p>' +
-            '</article>'
-          );
-        }
-
         if (grid && currentPage > 1 && res.posts.length) {
           grid.innerHTML = res.posts.map(buildArchiveCard).join('');
         }
+        pager.innerHTML = pagerHtml;
+        pager.hidden = false;
+      });
+    }
+  }
 
-        var parts = [];
-        var baseUrl = window.location.pathname;
-        var baseParams = new URLSearchParams(window.location.search);
-        baseParams.set('max-results', String(perPage));
+  /* ------------------------------------------------------------------------
+     Fallback Content Renderer (when Blogger layout cache omits Blog1 output)
+     ------------------------------------------------------------------------ */
+  function renderFallbackNotFound(root, msg) {
+    root.innerHTML =
+      '<div class="ns-error-main">' +
+      '<div class="ns-error-inner">' +
+      '<h1 class="ns-error-code">404</h1>' +
+      '<h2 class="ns-error-heading">We couldn&#39;t find that page.</h2>' +
+      '<p class="ns-error-text">' +
+      escapeHtml(msg || 'The page may have moved or been removed. Search for what you need below or return to the homepage.') +
+      '</p>' +
+      '<form action="/search" class="ns-inline-search-form" method="get" role="search">' +
+      '<input aria-label="Search articles" name="q" placeholder="Search articles..." type="search" />' +
+      '<button type="submit">Search</button>' +
+      '</form>' +
+      '<div class="ns-error-cta">' +
+      '<a class="ns-hard-shadow-btn" href="/">Back to Homepage</a>' +
+      '</div></div></div>';
+  }
 
-        function pageHref(num) {
-          var p = new URLSearchParams(baseParams.toString());
-          p.set('page', String(num));
-          return baseUrl + '?' + p.toString();
-        }
+  function renderFallbackSinglePost(root, post, prevPost, nextPost) {
+    var authorName = (CONFIG.brand && CONFIG.brand.authorName) || 'Sandra Iliya';
+    var aboutUrl = (CONFIG.routes && CONFIG.routes.aboutPage) || '/p/about-us.html';
+    var email = (CONFIG.brand && CONFIG.brand.email) || 'contact@narcspotlight.xyz';
+    var pinterest = (CONFIG.brand && CONFIG.brand.pinterestUrl) || 'https://pin.it/7z5WK98LG';
+    var selfie = (CONFIG.images && CONFIG.images.sandraSelfie) || '';
+    var primaryLabel = post.labels.length ? post.labels[0] : '';
 
-        if (currentPage > 1) {
-          parts.push(
-            '<a class="ns-page-btn" href="' + pageHref(currentPage - 1) + '">Previous</a>'
-          );
-        }
+    var breadcrumbLabel = primaryLabel
+      ? '<span class="ns-breadcrumbs__sep">&#187;</span><a href="/search/label/' +
+        encodeURIComponent(primaryLabel) +
+        '">' +
+        escapeHtml(primaryLabel) +
+        '</a>'
+      : '';
 
-        for (var i = 1; i <= totalPages; i++) {
-          if (i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) {
-            if (i === currentPage) {
-              parts.push('<span class="ns-page-btn is-current">' + i + '</span>');
-            } else {
-              parts.push('<a class="ns-page-btn" href="' + pageHref(i) + '">' + i + '</a>');
-            }
-          } else if (i === currentPage - 2 || i === currentPage + 2) {
-            parts.push('<span class="ns-page-dots">...</span>');
+    var featuredHtml = post.thumb
+      ? '<figure class="ns-single-featured"><img src="' +
+        escapeHtml(post.thumb) +
+        '" alt="' +
+        escapeHtml(post.title) +
+        '" itemprop="image" /></figure>'
+      : '';
+
+    var categoriesRow = post.labels.length
+      ? '<div class="ns-post-footer-nav__row">' +
+        '<span aria-hidden="true" class="ns-post-footer-nav__icon">' +
+        '<svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18">' +
+        '<path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>' +
+        '</svg></span><span class="ns-post-footer-nav__links">' +
+        post.labels
+          .map(function (lbl) {
+            return (
+              '<a href="/search/label/' +
+              encodeURIComponent(lbl) +
+              '">' +
+              escapeHtml(lbl) +
+              '</a>'
+            );
+          })
+          .join(', ') +
+        '</span></div>'
+      : '';
+
+    var prevRow = prevPost
+      ? '<div class="ns-post-footer-nav__row">' +
+        '<span aria-hidden="true" class="ns-post-footer-nav__icon">' +
+        '<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="16"><polyline points="15 18 9 12 15 6"/></svg>' +
+        '</span><a class="ns-post-footer-nav__links" href="' +
+        escapeHtml(prevPost.url) +
+        '">Previous Post</a></div>'
+      : '';
+
+    var nextRow = nextPost
+      ? '<div class="ns-post-footer-nav__row">' +
+        '<span aria-hidden="true" class="ns-post-footer-nav__icon">' +
+        '<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"/></svg>' +
+        '</span><a class="ns-post-footer-nav__links" href="' +
+        escapeHtml(nextPost.url) +
+        '">Next Post</a></div>'
+      : '';
+
+    var authorImgHtml = selfie
+      ? '<figure class="ns-single-author-box__photo"><img src="' +
+        escapeHtml(selfie) +
+        '" alt="' +
+        escapeHtml(authorName) +
+        '" /></figure>'
+      : '';
+
+    root.innerHTML =
+      '<div class="ns-single-main">' +
+      '<article class="ns-single-article" itemscope="itemscope" itemtype="https://schema.org/BlogPosting">' +
+      '<nav aria-label="Breadcrumb" class="ns-breadcrumbs">' +
+      '<a href="/">Home</a>' +
+      breadcrumbLabel +
+      '<span class="ns-breadcrumbs__sep">&#187;</span>' +
+      '<span>' + escapeHtml(post.title) + '</span>' +
+      '</nav>' +
+      '<h1 class="ns-single-title" itemprop="headline">' + escapeHtml(post.title) + '</h1>' +
+      '<div class="ns-single-meta"><time itemprop="datePublished">' +
+      escapeHtml(post.date) +
+      '</time><span>by</span><a class="ns-single-meta__author" href="' +
+      escapeHtml(aboutUrl) +
+      '" itemprop="author">' +
+      escapeHtml(authorName) +
+      '</a></div>' +
+      featuredHtml +
+      '<div aria-label="Share this article" class="ns-share-row" data-share-url="' +
+      escapeHtml(post.url) +
+      '" data-share-title="' +
+      escapeHtml(post.title) +
+      '" data-share-image="' +
+      escapeHtml(post.thumb) +
+      '">' +
+      '<a aria-label="Share on Facebook" class="ns-share-btn ns-share-btn--facebook" data-share-net="facebook" href="#" rel="noopener noreferrer" target="_blank">' +
+      '<svg aria-hidden="true" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a>' +
+      '<a aria-label="Share on Pinterest" class="ns-share-btn ns-share-btn--pinterest" data-share-net="pinterest" href="#" rel="noopener noreferrer" target="_blank">' +
+      '<svg aria-hidden="true" fill="currentColor" height="16" viewBox="0 0 24 24" width="16"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.26 1.04-.29 1.19-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.61-2.28 6.52-5.44 6.52-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg></a>' +
+      '<a aria-label="Share on X" class="ns-share-btn ns-share-btn--x" data-share-net="x" href="#" rel="noopener noreferrer" target="_blank">' +
+      '<svg aria-hidden="true" fill="currentColor" height="15" viewBox="0 0 24 24" width="15"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>' +
+      '</div>' +
+      '<div class="ns-single-content" itemprop="articleBody">' +
+      sanitizeBodyHtml(post.content) +
+      '</div>' +
+      '<div class="ns-post-footer-nav">' + categoriesRow + prevRow + nextRow + '</div>' +
+      '<aside aria-label="About Sandra Iliya" class="ns-single-author-box">' +
+      authorImgHtml +
+      '<p class="ns-single-author-box__bio"><strong>' + escapeHtml(authorName) + '</strong> here, founder and Senior Editor of Narc Spotlight. After spending almost two years in a coercive relationship, I launched this site to help people recognise narcissistic behaviour, understand the patterns behind toxic relationships, and rebuild trust in themselves. <a href="' + escapeHtml(aboutUrl) + '">Learn More!</a></p>' +
+      '<div class="ns-single-author-box__socials">' +
+      '<a aria-label="Pinterest" class="ns-single-author-box__social-btn" href="' + escapeHtml(pinterest) + '" rel="noopener noreferrer" target="_blank">' +
+      '<svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 24 24" width="18"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.26 1.04-.29 1.19-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.4-6.35 6.93-6.35 3.64 0 6.47 2.59 6.47 6.06 0 3.61-2.28 6.52-5.44 6.52-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg></a>' +
+      '<a aria-label="Email Sandra" class="ns-single-author-box__social-btn" href="mailto:' + escapeHtml(email) + '">' +
+      '<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><rect height="16" rx="2" width="20" x="2" y="4"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>' +
+      '</div></aside>' +
+      '</article>' +
+      '<section aria-label="Related Posts" class="ns-related-posts"><div class="ns-related-posts__inner">' +
+      '<ul class="ns-related-posts__list" id="ns-related-posts-list" data-ns-label="' +
+      escapeHtml(primaryLabel) +
+      '" data-ns-current-url="' +
+      escapeHtml(post.url) +
+      '"></ul></div></section>' +
+      '</div>';
+
+    document.title = post.title + ' — Narc Spotlight';
+    initShareButtons();
+    initSinglePost();
+  }
+
+  function renderFallbackArchive(root, title, res, currentPage, perPage) {
+    var cardsHtml = res.posts.length
+      ? res.posts.map(buildArchiveCard).join('')
+      : '<p class="ns-feed-empty">No posts have been published here yet.</p>';
+    var pagerHtml = buildNumberedPagerHtml(currentPage, res.total, perPage);
+    root.innerHTML =
+      '<div class="ns-archive-main">' +
+      '<header class="ns-archive-header"><div class="ns-archive-header__inner">' +
+      '<h1 class="ns-archive-header__title">' + escapeHtml(title) + '</h1>' +
+      '</div></header>' +
+      '<section class="ns-archive-section"><div class="ns-archive-frame">' +
+      '<div class="ns-archive-grid" id="ns-archive-grid">' + cardsHtml + '</div></div>' +
+      (pagerHtml
+        ? '<nav aria-label="Pagination" class="ns-archive-pagination">' + pagerHtml + '</nav>'
+        : '') +
+      '</section></div>';
+    document.title = title + ' — Narc Spotlight';
+  }
+
+  function renderFallbackSearch(root, query, res, currentPage, perPage) {
+    var bodyHtml = '';
+    if (!res.posts.length) {
+      bodyHtml =
+        '<div class="ns-search-empty-card">' +
+        '<p class="ns-error-text">Sorry, no articles matched your search. Try searching for another keyword below.</p>' +
+        '<form action="/search" class="ns-inline-search-form" method="get" role="search">' +
+        '<input aria-label="Search Narc Spotlight" name="q" placeholder="Search Narc Spotlight..." type="search" value="' + escapeHtml(query) + '" />' +
+        '<button type="submit">Search</button></form></div>';
+    } else {
+      var pagerHtml = buildNumberedPagerHtml(currentPage, res.total, perPage);
+      bodyHtml =
+        '<div class="ns-search-list">' + res.posts.map(buildSearchCard).join('') + '</div>' +
+        (pagerHtml
+          ? '<nav aria-label="Search pagination" class="ns-search-pagination">' + pagerHtml + '</nav>'
+          : '');
+    }
+
+    root.innerHTML =
+      '<div class="ns-search-main">' +
+      '<div class="ns-search-header-card">' +
+      '<h1 class="ns-search-title">Search Results for: ' + escapeHtml(query) + '</h1>' +
+      '</div>' +
+      bodyHtml +
+      '</div>';
+    document.title = 'Search Results for: ' + query + ' — Narc Spotlight';
+  }
+
+  function initContentFallback() {
+    if (window.__NS_PREVIEW_MODE__) return;
+
+    var hasRenderedContent = document.querySelector(
+      '.ns-hero, .ns-error-main, .ns-single-article, .ns-archive-main, .ns-search-main'
+    );
+    if (hasRenderedContent) return;
+
+    var root = document.getElementById('ns-fallback-root');
+    if (!root) return;
+
+    var path = window.location.pathname || '/';
+    var params = new URLSearchParams(window.location.search);
+    var perPage = (CONFIG.feeds && CONFIG.feeds.postsPerPage) || 20;
+    var currentPage = Math.max(1, parseInt(params.get('page') || '1', 10));
+    var startIndex = (currentPage - 1) * perPage + 1;
+
+    // Static page (/p/slug.html)
+    if (/^\/p\/[^/]+\.html$/i.test(path)) {
+      root.innerHTML = '<div class="ns-single-main"><p class="ns-feed-empty">Loading page...</p></div>';
+      fetchPagesFeed(50).then(function (res) {
+        var page = null;
+        for (var i = 0; i < res.posts.length; i++) {
+          if (res.posts[i].pathname.toLowerCase() === path.toLowerCase()) {
+            page = res.posts[i];
+            break;
           }
         }
-
-        if (currentPage < totalPages) {
-          parts.push(
-            '<a class="ns-page-btn" href="' + pageHref(currentPage + 1) + '">Next</a>'
-          );
+        if (!page) {
+          renderFallbackNotFound(root);
+          return;
         }
+        var featHtml = page.thumb
+          ? '<figure class="ns-single-featured"><img src="' +
+            escapeHtml(page.thumb) +
+            '" alt="' +
+            escapeHtml(page.title) +
+            '" /></figure>'
+          : '';
+        root.innerHTML =
+          '<div class="ns-single-main">' +
+          '<article class="ns-single-article ns-page-article">' +
+          '<h1 class="ns-single-title ns-page-title">' + escapeHtml(page.title) + '</h1>' +
+          featHtml +
+          '<div class="ns-single-content ns-page-content">' + sanitizeBodyHtml(page.content) + '</div>' +
+          '</article></div>';
+        document.title = page.title + ' — Narc Spotlight';
+      });
+      return;
+    }
 
-        pager.innerHTML = parts.join('');
-        pager.hidden = false;
+    // Single post (/YYYY/MM/slug.html)
+    if (/^\/\d{4}\/\d{2}\/[^/]+\.html$/i.test(path)) {
+      root.innerHTML = '<div class="ns-single-main"><p class="ns-feed-empty">Loading article...</p></div>';
+      fetchFeed('', 150, 1).then(function (res) {
+        var idx = -1;
+        for (var i = 0; i < res.posts.length; i++) {
+          if (res.posts[i].pathname.toLowerCase() === path.toLowerCase()) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx === -1) {
+          renderFallbackNotFound(root);
+          return;
+        }
+        var nextPost = idx > 0 ? res.posts[idx - 1] : null;
+        var prevPost = idx < res.posts.length - 1 ? res.posts[idx + 1] : null;
+        renderFallbackSinglePost(root, res.posts[idx], prevPost, nextPost);
+      });
+      return;
+    }
+
+    // Label archive (/search/label/<label>)
+    if (/^\/search\/label\//.test(path)) {
+      var label = getLabelFromPath();
+      root.innerHTML = '<div class="ns-archive-main"><p class="ns-feed-empty">Loading articles...</p></div>';
+      fetchFeed(label, perPage, startIndex).then(function (res) {
+        renderFallbackArchive(root, label || 'Blogs', res, currentPage, perPage);
+      });
+      return;
+    }
+
+    // Keyword search (/search?q=...) or blog index (/search?max-results=20)
+    if (path === '/search') {
+      var q = (params.get('q') || '').trim();
+      if (q) {
+        root.innerHTML = '<div class="ns-search-main"><p class="ns-feed-empty">Searching...</p></div>';
+        fetchFeed('', perPage, startIndex, q).then(function (res) {
+          renderFallbackSearch(root, q, res, currentPage, perPage);
+        });
+      } else {
+        root.innerHTML = '<div class="ns-archive-main"><p class="ns-feed-empty">Loading articles...</p></div>';
+        fetchFeed('', perPage, startIndex).then(function (res) {
+          renderFallbackArchive(root, 'Blogs', res, currentPage, perPage);
+        });
+      }
+      return;
+    }
+
+    // Monthly archive (/YYYY/MM/)
+    var archiveMatch = /^\/(\d{4})\/(\d{2})\/?$/.exec(path);
+    if (archiveMatch) {
+      var year = archiveMatch[1];
+      var monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      var mIdx = parseInt(archiveMatch[2], 10) - 1;
+      var archiveTitle = (monthNames[mIdx] || archiveMatch[2]) + ' ' + year;
+      root.innerHTML = '<div class="ns-archive-main"><p class="ns-feed-empty">Loading archive...</p></div>';
+      fetchFeed('', 150, 1).then(function (res) {
+        var prefix = '/' + year + '/' + archiveMatch[2] + '/';
+        var filtered = res.posts.filter(function (p) {
+          return p.pathname.indexOf(prefix) === 0;
+        });
+        renderFallbackArchive(
+          root,
+          archiveTitle,
+          { posts: filtered, total: filtered.length },
+          1,
+          perPage
+        );
       });
     }
   }
@@ -559,9 +1054,11 @@
   function ready() {
     initHeader();
     initNewsletter();
+    initShareButtons();
     initHomeFeeds();
     initSinglePost();
     initPagination();
+    initContentFallback();
   }
 
   if (document.readyState === 'loading') {
