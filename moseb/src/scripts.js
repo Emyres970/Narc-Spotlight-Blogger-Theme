@@ -135,8 +135,13 @@
     };
   }
 
+  var _feedCache = {};
+
   function fetchFeedUrl(endpoint) {
-    return fetch(endpoint)
+    if (_feedCache[endpoint]) {
+      return _feedCache[endpoint];
+    }
+    var promise = fetch(endpoint)
       .then(function (res) {
         if (!res.ok) throw new Error('Feed request failed');
         return res.json();
@@ -151,8 +156,11 @@
         return { posts: entries, total: total };
       })
       .catch(function () {
+        delete _feedCache[endpoint];
         return { posts: [], total: 0 };
       });
+    _feedCache[endpoint] = promise;
+    return promise;
   }
 
   function fetchFeed(label, maxResults, startIndex, query) {
@@ -1059,24 +1067,36 @@
       return;
     }
 
-    // Single post (/YYYY/MM/slug.html)
+    // Single post (/YYYY/MM/slug.html) — try fast targeted lookup first before scanning older posts
     if (/^\/\d{4}\/\d{2}\/[^/]+\.html$/i.test(path)) {
       root.innerHTML = '<div class="ns-single-main"><p class="ns-feed-empty">Loading article...</p></div>';
-      fetchFeed('', 150, 1).then(function (res) {
-        var idx = -1;
-        for (var i = 0; i < res.posts.length; i++) {
-          if (res.posts[i].pathname.toLowerCase() === path.toLowerCase()) {
-            idx = i;
-            break;
+      var slugPart = path.split('/').pop().replace(/\.html$/i, '').replace(/[-_]+/g, ' ').trim();
+      var findPostInList = function (list) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].pathname.toLowerCase() === path.toLowerCase()) {
+            return i;
           }
         }
-        if (idx === -1) {
-          renderFallbackNotFound(root);
+        return -1;
+      };
+      fetchFeed('', 15, 1, slugPart).then(function (fastRes) {
+        var fastIdx = findPostInList(fastRes.posts);
+        if (fastIdx !== -1) {
+          var fNext = fastIdx > 0 ? fastRes.posts[fastIdx - 1] : null;
+          var fPrev = fastIdx < fastRes.posts.length - 1 ? fastRes.posts[fastIdx + 1] : null;
+          renderFallbackSinglePost(root, fastRes.posts[fastIdx], fPrev, fNext);
           return;
         }
-        var nextPost = idx > 0 ? res.posts[idx - 1] : null;
-        var prevPost = idx < res.posts.length - 1 ? res.posts[idx + 1] : null;
-        renderFallbackSinglePost(root, res.posts[idx], prevPost, nextPost);
+        fetchFeed('', 150, 1).then(function (res) {
+          var idx = findPostInList(res.posts);
+          if (idx === -1) {
+            renderFallbackNotFound(root);
+            return;
+          }
+          var nextPost = idx > 0 ? res.posts[idx - 1] : null;
+          var prevPost = idx < res.posts.length - 1 ? res.posts[idx + 1] : null;
+          renderFallbackSinglePost(root, res.posts[idx], prevPost, nextPost);
+        });
       });
       return;
     }

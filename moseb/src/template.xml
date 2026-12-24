@@ -175,8 +175,8 @@
       </b:if>
 
       <!-- 2b. HYBRID "POSTS YOU WOULD LOVE!!!" (Pinned 'Featured' label + Real Blogger Most-Viewed Stats) -->
-      <b:section class='ns-popular-section' id='popular-loved' name='Posts You Would LOVE (Most Viewed)' showaddelement='no'>
-        <b:widget id='PopularPosts1' locked='true' title='Posts You Would LOVE!!!' type='PopularPosts' version='2' visible='true'>
+      <b:section class='ns-popular-section' id='popular-loved' name='Posts You Would LOVE (Most Viewed)' showaddelement='yes'>
+        <b:widget id='PopularPosts1' locked='false' title='Posts You Would LOVE!!!' type='PopularPosts' version='2' visible='true'>
           <b:widget-settings>
             <b:widget-setting name='numItemsToShow'>8</b:widget-setting>
             <b:widget-setting name='showThumbnails'>true</b:widget-setting>
@@ -318,8 +318,7 @@
       </b:if>
 
       <!-- 3. BLOG1 SECTION (Posts, Static Pages, Search, Label, Archive) -->
-      <!-- Uses fresh section id 'main-posts' + visible='true' + classic Blogger v3 syntax -->
-      <b:section class='ns-blog-section' id='main-posts' name='Main Posts' showaddelement='no'>
+      <b:section class='ns-blog-section' id='main-posts' name='Main Posts' showaddelement='yes'>
         <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
           <b:includable id='main' var='top'>
             <b:if cond='data:view.isHomepage'>
@@ -694,7 +693,7 @@
       <hr class='ns-footer__divider'/>
       <p class='ns-footer__copyright'>&#169; 2026 Narc Spotlight | All Rights Reserved</p>
 
-      <b:section class='ns-footer-widgets' id='footer' name='Footer Widgets' showaddelement='no'/>
+      <b:section class='ns-footer-widgets' id='footer' name='Footer Widgets' showaddelement='yes'/>
     </footer>
 
   </div>
